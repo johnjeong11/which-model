@@ -1,0 +1,92 @@
+id: diag-summary-length
+type: diagnose
+domain: general
+title: 요약이 길고 딱딱하다
+
+situation:
+  task: >-
+    80쪽짜리 연간 보고서를 내일 회의에서 나눠 볼 요약으로 만들어 달라고 맡겼다.
+    한 쪽에 담긴, 읽기 편한 글을 바랐다.
+  context: >-
+    보고서 전체와 한 줄 지시("이 보고서를 요약해 줘")를 주었다. 처음 나온 답이 여러 쪽으로 길고
+    말투가 딱딱해서, 짧아지라고 추론도를 low로 낮춰 다시 맡겼다.
+  constraints:
+    time: 내일 오전 회의 전까지 있으면 된다.
+    cost: 한 번 하고 끝나는 일이다.
+    risk: 요약에서 빠진 내용은 회의에서 다뤄지지 않는다.
+  used: {model: sonnet, effort: low}
+  outcome: >-
+    조금 짧아지기는 했지만 여전히 한 쪽을 훌쩍 넘고, 말투도 그대로 딱딱하다. 게다가 보고서의
+    중요한 장 하나(내년 계획)가 요약에서 통째로 빠졌다. 지시문에는 분량도 말투도 적혀 있지 않다.
+
+start: fix
+nodes:
+  fix:
+    kind: choice
+    prompt: 요약을 다시 맡기려 한다. 다음에 무엇을 바꾸겠는가?
+    options:
+      - id: model_down
+        label: 더 작은 모델로 바꾼다
+        grade: miss
+        points: 0
+        habits: [skipped_context]
+        quality: wrong
+        time: low
+        cost: low
+        result: >-
+          {haiku}로 바꿔 다시 맡겼다. 더 빨리 나왔지만 길이는 비슷하고 말투도 딱딱하다.
+          빠진 장도 여전히 없다.
+        why: >-
+          작은 모델이라고 답이 짧아지거나 말투가 부드러워지지는 않는다. 얼마나 길게, 어떤 말투로
+          쓸지는 알려 준 적이 없고, 그것은 모델을 바꿔도 그대로다.
+        basis: [length_by_prompt, context_first]
+
+      - id: effort_up
+        label: 추론도를 올린다
+        grade: fine
+        points: 5
+        quality: weak
+        time: medium
+        cost: medium
+        result: >-
+          추론도를 기본값({sonnet_default})으로 되돌려 다시 맡겼다. 빠졌던 장은 돌아왔다.
+          하지만 처음 답처럼 여러 쪽으로 길고 말투도 딱딱하다.
+        why: >-
+          추론도를 낮추면 덜 읽고 덜 확인해서 내용이 빠질 수 있다. 되돌린 것은 옳다.
+          다만 처음부터 바란 것은 길이와 말투였고, 그것은 추론도로 정해지지 않는다.
+        basis: [effort_what, length_by_prompt]
+
+      - id: prompt
+        label: 지시문에 길이와 말투를 적는다
+        grade: best
+        points: 10
+        quality: good
+        time: medium
+        cost: medium
+        result: >-
+          추론도를 기본값({sonnet_default})으로 되돌리고, 지시문에 "한 쪽 이내, 회의에서 함께 읽을
+          부드러운 말투, 장마다 한두 문장"을 적어 다시 맡겼다. 빠진 장 없이 한 쪽짜리 요약이 나왔다.
+        why: >-
+          답의 길이와 말투는 추론도가 아니라 지시문으로 바꾼다. 추론도를 낮추면 짧아지는 것이
+          아니라 덜 일한다. 그래서 길이는 그대로인데 장 하나가 빠졌다.
+        basis: [length_by_prompt, context_first, default_effort]
+
+      - id: model_up
+        label: 더 큰 모델로 바꾼다
+        grade: miss
+        points: 0
+        habits: [skipped_context]
+        quality: weak
+        time: medium
+        cost: high
+        result: >-
+          {opus}로 바꿔 다시 맡겼다. 문장은 더 매끄럽지만 여전히 여러 쪽이고, 말투도 바라던
+          것과 다르다.
+        why: >-
+          큰 모델도 바라는 분량과 말투를 짐작으로 맞히지는 못한다. 틀린 까닭은 능력이 아니라
+          지시문에 적지 않은 것에 있다.
+        basis: [length_by_prompt, context_first, model_signal]
+
+lesson: >-
+  답이 길거나 말투가 마음에 들지 않으면 추론도가 아니라 지시문을 고친다. 추론도를 낮추면
+  글이 짧아지는 것이 아니라 Claude가 덜 읽고 덜 확인한다.

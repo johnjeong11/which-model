@@ -1,0 +1,79 @@
+id: diag-factcheck-low-effort
+type: diagnose
+domain: general
+title: 통계 확인이 너무 빨리 끝났다
+
+situation:
+  task: >-
+    발표 자료에 인용한 통계 여덟 개가 출처와 맞는지 확인해 달라고 맡겼다.
+  context: >-
+    발표 자료와 출처 여덟 곳의 주소 목록을 주었고, 웹 검색 도구(Claude가 웹 페이지를 직접
+    열어 볼 수 있게 하는 기능)가 연결돼 있다. 오전에 짧은 문답을 빨리 주고받으려고 추론도를
+    low로 낮춰 두었는데, 오후에 그 설정 그대로 이 일을 맡겼다.
+  constraints:
+    time: 발표는 내일이다.
+    cost: 한 번 하고 끝나는 일이다.
+    risk: 틀린 숫자를 청중 앞에서 말하게 된다.
+  used: {model: sonnet, effort: low}
+  outcome: >-
+    금방 "여덟 개 모두 출처와 맞다"는 답이 왔다. 작업 기록을 살펴보니 출처 여덟 곳 가운데
+    세 곳만 열어 보았고 나머지 다섯 곳은 확인하지 않았다. 직접 열어 보니 그 가운데 하나는
+    발표 자료의 숫자가 출처와 달랐다.
+
+start: fix
+nodes:
+  fix:
+    kind: choice
+    prompt: 확인을 다시 맡기려 한다. 다음에 무엇을 바꾸겠는가?
+    options:
+      - id: model
+        label: 더 큰 모델로 바꾼다
+        grade: over
+        points: 3
+        habits: [over_model]
+        quality: weak
+        time: low
+        cost: high
+        result: >-
+          {opus}로 바꾸고 추론도는 낮춘 그대로 두었다. 이번에는 다섯 곳을 열어 틀린 숫자 하나를
+          찾았다. 하지만 나머지 세 곳은 열어 보지 않고 맞다고 했다.
+        why: >-
+          틀린 까닭은 능력이 아니라 건너뛴 확인이었다. 더 비싼 모델로 옮겼지만 덜 애쓰는 설정은
+          그대로 남았다.
+        basis: [effort_signal, effort_what, no_overpay]
+
+      - id: context
+        label: 맥락과 지시를 고친다
+        grade: miss
+        points: 3
+        quality: weak
+        time: low
+        cost: low
+        result: >-
+          맥락을 다시 보았지만 빠진 것은 없었다. 지시문에 "출처 여덟 곳을 모두 열어 볼 것"을
+          적어 다시 맡기자 이번에는 모두 열어 보았다. 다만 숫자만 맞춰 보고 연도와 단위가 같은지는
+          확인하지 않았다.
+        why: >-
+          맥락부터 보는 것은 옳은 첫 수여서 점수가 조금 있다. 하지만 출처도 도구도 이미 닿는 곳에
+          있었다. 낮은 추론도에서 건너뛰는 것을 지시로 하나하나 막으려면 일마다 다시 적어야 하고,
+          적지 않은 확인은 여전히 빠진다.
+        basis: [context_first, effort_signal, effort_what]
+
+      - id: effort
+        label: 추론도를 올린다
+        grade: best
+        points: 10
+        quality: great
+        time: medium
+        cost: medium
+        result: >-
+          추론도를 기본값({sonnet_default})으로 되돌려 다시 맡겼다. 출처 여덟 곳을 모두 열어
+          하나씩 맞춰 보고, 숫자가 다른 한 곳을 짚어 냈다.
+        why: >-
+          출처를 건너뛰고 확인을 빼서 틀린 것은 덜 애쓴 것이지 몰랐던 것이 아니다. 이럴 때 올릴
+          것은 추론도이고, 기본값 아래로 낮춰 둔 경우에 특히 그렇다.
+        basis: [effort_signal, effort_what, try_or_know]
+
+lesson: >-
+  빨리 주고받으려고 낮춰 둔 추론도는 다음 일에도 그대로 따라간다. 답이 너무 빨리 왔고
+  확인을 건너뛴 흔적이 있으면, 모델보다 먼저 추론도가 기본값 아래에 있지 않은지 본다.

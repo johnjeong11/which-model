@@ -1,0 +1,175 @@
+id: tree-meeting-minutes
+type: tree
+domain: general
+title: 주간 회의록 정리
+
+situation:
+  task: >-
+    매주 하는 40분짜리 팀 회의가 방금 끝났다. 녹음을 글로 옮긴 전사문을 정해진 양식
+    (결정 사항, 할 일과 담당자, 다음 회의 안건)에 맞춰 회의록으로 정리해 달라고 맡긴다.
+  context: >-
+    전사문 전체, 양식 예시로 쓸 지난주 회의록, 참석자 명단을 모두 주었다.
+    지시문에는 양식의 세 항목을 적었다.
+  constraints:
+    time: 회의가 끝난 직후에 공유하고 싶다.
+    cost: 매주 반복하는 일이고, 같은 요금제 한도로 다른 일도 해야 한다.
+    risk: 빠지거나 틀린 내용은 참석자들이 읽고 바로 고쳐 줄 수 있다.
+
+start: pick
+nodes:
+  pick:
+    kind: model_effort
+    outcomes:
+      - when: {model: [haiku], effort: [medium]}
+        grade: best
+        points: 10
+        quality: good
+        time: low
+        cost: low
+        result: >-
+          회의록이 금방 나왔다. 양식의 세 항목이 채워졌고, 결정 사항과 할 일이 전사문과 맞는다.
+        why: >-
+          지시가 구체적이고 필요한 자료가 다 있으며 틀려도 바로 고칠 수 있는 반복 작업이다.
+          이런 일은 작은 모델과 그 모델의 기본 추론도로 충분하다.
+        basis: [routine_smaller, efficiency_first, default_effort]
+
+      - when: {model: [haiku], effort: [high]}
+        grade: fine
+        points: 9
+        quality: good
+        time: low
+        cost: low
+        result: >-
+          회의록은 기본 추론도로 맡겼을 때와 다르지 않다.
+        why: >-
+          양식을 엄격히 따라야 하는 일에 high를 쓰는 것은 문서가 드는 쓰임새 가운데 하나다.
+          다만 이 일은 기본값으로 이미 충분했다.
+        basis: [haiku_levels, default_effort]
+
+      - when: {model: [haiku], effort: [low]}
+        grade: under
+        points: 7
+        habits: [under_effort]
+        quality: weak
+        time: low
+        cost: low
+        result: >-
+          양식은 맞다. 그런데 회의 끝 무렵에 나온 할 일 하나가 빠져서 참석자가 알려 준 뒤 덧붙였다.
+        why: >-
+          low는 짧고 단순한 요청을 위한 단계이고 능력이 조금 떨어진다. 40분 분량을 빠짐없이 옮기는
+          일에서 기본값을 일부러 낮출 까닭이 없었다. 피해가 작아 감점도 작다.
+        basis: [haiku_levels, low_use]
+
+      - when: {model: [haiku], effort: [xhigh]}
+        grade: over
+        points: 7
+        habits: [over_effort]
+        quality: good
+        time: medium
+        cost: medium
+        result: >-
+          회의록은 기본 추론도로 맡겼을 때와 다르지 않다. 나오기까지 조금 더 걸렸다.
+        why: >-
+          {haiku}의 xhigh는 이득이 확인된 일에만 쓰라는 단계다. 일상적인 정리에서는 얻는 것이 없다.
+        basis: [haiku_levels, default_effort]
+
+      - when: {model: [haiku], effort: [max]}
+        grade: over
+        points: 5
+        habits: [over_effort]
+        quality: good
+        time: high
+        cost: medium
+        result: >-
+          회의록은 기본 추론도로 맡겼을 때와 다르지 않다. 회의 직후에 공유하기에는 오래 걸렸다.
+        why: >-
+          max는 시간과 토큰이 문제 되지 않는 드문 일을 위한 단계다. 빨리 공유해야 하는
+          반복 작업과는 맞지 않는다.
+        basis: [max_reserve, haiku_levels]
+
+      - when: {model: [sonnet], effort: [low, medium, high]}
+        grade: fine
+        points: 8
+        quality: good
+        time: low
+        cost: medium
+        result: >-
+          회의록이 잘 나왔다. {haiku}로 맡겼을 때와 내용이 다르지 않다.
+        why: >-
+          글쓰기는 {sonnet}가 잘하는 일이고 결과도 좋다. 다만 일상적인 일에서는 작은 모델도
+          같은 결과를 내므로, 매주 더 비싼 값을 치르는 셈이다.
+        basis: [routine_smaller, no_overpay]
+
+      - when: {model: [sonnet], effort: [xhigh, max]}
+        grade: over
+        points: 5
+        habits: [over_effort]
+        quality: good
+        time: medium
+        cost: high
+        result: >-
+          회의록은 {haiku}로 맡겼을 때와 다르지 않다. 더 오래 걸렸다.
+        why: >-
+          {sonnet}의 xhigh와 max는 이득이 확인될 때만 쓰는 단계다. 필요 없는 모델 값에
+          필요 없는 추론도까지 얹었다.
+        basis: [sonnet_levels, no_overpay]
+
+      - when: {model: [opus], effort: [low, medium, high]}
+        grade: over
+        points: 6
+        habits: [over_model]
+        quality: good
+        time: medium
+        cost: high
+        result: >-
+          회의록은 {haiku}로 맡겼을 때와 다르지 않다. 조금 더 걸렸다.
+        why: >-
+          {opus}는 어떤 모델을 쓸지 모를 때의 출발점이다. 이 일은 모를 일이 아니라 분명히
+          일상적인 일이었다. 결과는 같고 값만 더 든다.
+        basis: [routine_smaller, no_overpay, opus_start]
+
+      - when: {model: [opus], effort: [xhigh, max]}
+        grade: over
+        points: 3
+        habits: [over_model, over_effort]
+        quality: good
+        time: high
+        cost: very_high
+        result: >-
+          회의록은 {haiku}로 맡겼을 때와 다르지 않다. 회의 직후에 공유하기에는 오래 걸렸다.
+        why: >-
+          일상적인 정리에 큰 모델과 오래 걸리는 일을 위한 추론도를 함께 썼다.
+          요금제 한도를 다른 일에 남겨야 한다는 조건과 어긋난다.
+        basis: [routine_smaller, no_overpay, xhigh_use, max_reserve]
+
+      - when: {model: [fable], effort: [low, medium, high]}
+        grade: over
+        points: 3
+        habits: [over_model]
+        quality: good
+        time: medium
+        cost: very_high
+        result: >-
+          회의록은 {haiku}로 맡겼을 때와 다르지 않다.
+        why: >-
+          {fable}는 토큰당 값이 가장 비싸고, 길고 여러 단계로 이어지는 일에서 값을 한다.
+          전사문 하나를 양식에 옮기는 일은 그런 일이 아니다.
+        basis: [fable_reserve, routine_smaller, no_overpay]
+
+      - when: {model: [fable], effort: [xhigh, max]}
+        grade: over
+        points: 1
+        habits: [over_model, over_effort]
+        quality: good
+        time: high
+        cost: very_high
+        result: >-
+          회의록은 {haiku}로 맡겼을 때와 다르지 않다. 가장 오래 걸렸고 가장 비쌌다.
+        why: >-
+          가장 큰 모델에 가장 높은 쪽 추론도를 일상적인 일에 썼다. 결과는 나아지지 않고
+          시간과 비용만 가장 많이 든다.
+        basis: [fable_reserve, max_reserve, no_overpay]
+
+lesson: >-
+  지시가 구체적이고, 필요한 자료가 다 있고, 틀려도 바로 고칠 수 있는 반복 작업은
+  작은 모델과 기본 추론도로 충분하다. 큰 모델을 골라도 결과는 같고 값만 달라진다.

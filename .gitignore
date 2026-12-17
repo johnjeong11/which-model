@@ -1,0 +1,13 @@
+# 이용 기록과 개인 설정은 저장소에 올리지 않는다
+*.db
+*.db-journal
+*.sqlite3
+var/
+.streamlit/secrets.toml
+.env
+
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.pytest_cache/

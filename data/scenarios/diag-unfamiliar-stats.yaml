@@ -1,0 +1,73 @@
+id: diag-unfamiliar-stats
+type: diagnose
+domain: general
+title: 동료가 틀렸다고 짚은 분석 방법
+
+situation:
+  task: >-
+    회원 만족도 설문 결과를 어떤 통계 방법으로 분석해야 하는지 물었다. 통계는 잘 모르는 분야다.
+  context: >-
+    설문 문항, 응답자 수와 집단 구성, 자료가 어떤 꼴인지, 알고 싶은 것(두 집단의 만족도가
+    정말 다른가)을 모두 적어 주었다.
+  constraints:
+    time: 이번 주 안에 분석을 끝내면 된다.
+    cost: 한 번 하고 끝나는 일이다.
+    risk: 맞지 않는 방법으로 낸 결론이 보고서에 실리면 내년 계획의 근거가 된다.
+  used: {model: sonnet, effort: high}
+  outcome: >-
+    분석 방법 하나를 확신 있게 권하고 절차까지 적어 주었다. 통계를 아는 동료에게 보이니
+    이 자료의 꼴에는 맞지 않는 방법이라고 짚었다. 자료 설명을 더 자세히 붙여 다시 물었지만
+    같은 방법을 같은 확신으로 권했다. 답을 보면 준 설명은 빠짐없이 읽고 인용했다.
+
+start: fix
+nodes:
+  fix:
+    kind: choice
+    prompt: 같은 질문을 다시 하려 한다. 다음에 무엇을 바꾸겠는가?
+    options:
+      - id: context
+        label: 맥락과 지시를 고친다
+        grade: miss
+        points: 3
+        quality: wrong
+        time: medium
+        cost: medium
+        result: >-
+          자료 설명을 한 번 더 다듬어 물었다. 빠진 것은 없었고, 이번에도 같은 방법을 권했다.
+        why: >-
+          맥락부터 보는 것은 옳은 첫 수여서 점수가 조금 있다. 하지만 맥락은 이미 더 주어 보았다.
+          더 줘도 확신에 차서 같은 답을 내는 것은 더 큰 모델로 가라는 신호다.
+        basis: [context_first, model_signal]
+
+      - id: effort
+        label: 추론도를 올린다
+        grade: miss
+        points: 2
+        quality: wrong
+        time: high
+        cost: high
+        result: >-
+          추론도를 xhigh로 올려 다시 물었다. 더 오래 걸려 더 긴 설명이 왔지만 권하는 방법은 같았다.
+        why: >-
+          모델을 바꾸기보다 추론도를 조정하는 편이 나을 때가 많다. 하지만 그것은 덜 읽고 덜
+          확인해서 틀렸을 때의 이야기다. 이번에는 준 것을 다 읽고도 확신에 차서 틀렸다.
+        basis: [effort_before_model, model_signal]
+
+      - id: model
+        label: 더 큰 모델로 바꾼다
+        grade: best
+        points: 10
+        quality: great
+        time: medium
+        cost: high
+        result: >-
+          {opus}로 바꿔 같은 설명으로 물었다. 자료의 꼴을 먼저 짚고 다른 방법을 권했으며,
+          처음 권한 방법이 왜 맞지 않는지도 설명했다. 동료가 보고 맞다고 했다.
+        why: >-
+          필요한 맥락을 다 주었고 더 주어도 확신에 차서 틀렸다. 덜 애쓴 것이 아니라 그 모델이
+          몰랐던 것이다. 낯선 분야의 판단은 큰 모델을 고를 신호이기도 하다.
+        basis: [model_signal, hard_bigger, try_or_know]
+
+lesson: >-
+  맥락을 다 주었고 더 주어도 같은 틀린 답을 확신 있게 낸다면, 추론도가 아니라 모델을 올린다.
+  내가 잘 모르는 분야일수록 틀린 답을 알아채기 어려우니 처음부터 큰 모델을 고를 까닭이 된다.

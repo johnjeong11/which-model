@@ -1,0 +1,329 @@
+id: tree-budget-review
+type: tree
+domain: general
+title: 사업계획과 예산 맞춰 보기
+
+situation:
+  task: >-
+    내년 사업계획서와 예산표를 지난 3년 결산과 맞춰 보고, 서로 어긋나는 숫자와 빠진 항목을
+    찾아 운영위원회에 낼 검토 의견서를 써 달라고 맡긴다.
+  context: >-
+    사업계획서, 예산표, 지난 3년 결산 자료를 모두 주었다. 지시문에는 찾을 것(어긋나는 숫자,
+    계획에는 있는데 예산에 없는 항목, 지난 결산과 견주어 설명이 안 되는 증감)과 의견서
+    양식을 적었다. 자료가 여러 문서와 표에 걸쳐 있어 일이 얼마나 어려울지는 가늠이 안 된다.
+  constraints:
+    time: 운영위원회는 사흘 뒤다.
+    cost: 한 해에 한 번 하는 일이다.
+    risk: 놓친 것이 있으면 잘못된 예산이 그대로 통과된다.
+
+start: pick
+nodes:
+  pick:
+    kind: model_effort
+    outcomes:
+      - when: {model: [opus], effort: [medium]}
+        grade: best
+        points: 10
+        quality: great
+        time: medium
+        cost: high
+        result: >-
+          문서와 표를 모두 읽고 의견서를 썼다. 계획서에는 있는데 예산표에 빠진 사업 하나,
+          합계가 맞지 않는 줄 둘을 찾았고, 예산표가 전년 결산이 아니라 전년 예산을 기준으로
+          증감을 계산해 한 항목이 실제보다 작게 잡힌 것도 짚어 냈다.
+        why: >-
+          정확성이 비용보다 중요하고 얼마나 어려울지 모르는 일은 {opus}에서 시작하는 것이
+          문서의 권고다. 여러 문서를 맞춰 보는 복잡한 지식 작업은 이 모델의 자리이고,
+          추론도는 기본값이면 된다.
+        basis: [opus_start, capability_first, default_effort]
+
+      - when: {model: [opus], effort: [high]}
+        grade: best
+        points: 10
+        quality: great
+        time: high
+        cost: high
+        result: >-
+          빠진 사업, 맞지 않는 합계, 기준이 잘못 잡힌 증감을 모두 찾았다. 찾은 것마다 어느
+          문서의 어느 표와 맞춰 봤는지 적었고, 나머지 항목은 이상이 없음을 확인했다고
+          밝혀 두었다. 조금 더 걸렸다.
+        why: >-
+          모델은 문서의 권고대로다. 추론도는 기본값이 원칙이지만, 놓치면 잘못된 예산이
+          통과되는 일이라 꼼꼼함을 더 원해 한 단계 올린 것은 일부러 고를 만한 선택이다.
+        basis: [capability_first, effort_is_preference, default_effort]
+
+      - when: {model: [opus], effort: [xhigh]}
+        grade: fine
+        points: 8
+        quality: great
+        time: high
+        cost: very_high
+        result: >-
+          찾아낸 것은 기본 추론도로 맡겼을 때와 같다. 같은 표를 여러 번 다시 맞춰 보느라
+          더 오래 걸렸다.
+        why: >-
+          xhigh는 가장 어렵고 오래 이어지는 코딩·에이전트 작업에, 이득을 확인한 뒤에 쓰는
+          단계다. 문서 몇 개를 맞춰 보는 일은 기본값으로도 같은 결과에 닿는다.
+        basis: [xhigh_use, default_effort]
+
+      - when: {model: [opus], effort: [max]}
+        grade: over
+        points: 6
+        habits: [over_effort]
+        quality: great
+        time: very_high
+        cost: very_high
+        result: >-
+          찾아낸 것은 기본 추론도 때와 같다. 가장 오래 걸렸다.
+        why: >-
+          max는 xhigh보다 느리고 비싼데 이득은 작은 경우가 많다. 시간과 토큰이 문제 되지
+          않는 드문 일에 남겨 두는 단계다.
+        basis: [max_reserve, default_effort]
+
+      - when: {model: [opus], effort: [low]}
+        grade: under
+        points: 6
+        habits: [under_effort]
+        quality: weak
+        time: low
+        cost: medium
+        result: >-
+          의견서가 빨리 왔다. 빠진 사업과 맞지 않는 합계는 찾았다. 그런데 3년 결산 가운데
+          가장 최근 해의 표만 열어 보았고, 찾은 숫자를 다시 계산해 확인하지도 않았다.
+          증감 기준이 잘못 잡힌 항목은 의견서에 없다.
+        why: >-
+          모델은 맞게 골랐다. 추론도를 기본값 아래로 낮추면 자료를 덜 읽고 확인을 덜 한다.
+          놓치면 피해가 큰 일에서 낮출 까닭이 없었다.
+        basis: [effort_what, effort_signal, default_effort]
+        next: retry_skipped
+
+      - when: {model: [fable], effort: [medium, high]}
+        grade: fine
+        points: 8
+        quality: great
+        time: medium
+        cost: very_high
+        result: >-
+          문서와 표를 모두 읽고 빠진 사업, 맞지 않는 합계, 기준이 잘못 잡힌 증감을 모두 찾았다.
+        why: >-
+          결과는 좋다. 다만 {fable}는 토큰당 값이 가장 비싸고, 문서는 {opus}에서 추론도를
+          올려도 모자랄 때 옮기라고 한다. 문서 몇 개를 맞춰 보는 일은 {opus}로 닿는 범위다.
+        basis: [fable_reserve, fable_escalate]
+
+      - when: {model: [fable], effort: [low]}
+        grade: fine
+        points: 7
+        quality: good
+        time: low
+        cost: high
+        result: >-
+          세 가지를 모두 짚었다. 다만 찾은 숫자를 다시 계산해 보이지 않고 결론만 적어서,
+          위원회에 내기 전에 직접 표를 펴고 확인해야 했다.
+        why: >-
+          가장 큰 모델은 낮은 추론도에서도 미묘한 불일치를 본다. 하지만 추론도를 기본값
+          아래로 두면 확인을 덜 하고, 값은 여전히 가장 비싼 모델의 값이다.
+        basis: [fable_reserve, effort_what]
+
+      - when: {model: [fable], effort: [xhigh, max]}
+        grade: over
+        points: 5
+        habits: [over_model, over_effort]
+        quality: great
+        time: very_high
+        cost: very_high
+        result: >-
+          찾아낸 것은 {opus}의 기본 추론도 때와 같다. 훨씬 오래 걸렸고 한도도 훨씬 많이 썼다.
+        why: >-
+          가장 큰 모델에 가장 높은 쪽 추론도를 얹었다. 몇 시간씩 이어지는 작업을 위한
+          조합이고, 문서 몇 개를 맞춰 보는 데에는 과하다.
+        basis: [fable_reserve, xhigh_use, max_reserve]
+
+      - when: {model: [sonnet], effort: [medium, high]}
+        grade: under
+        points: 5
+        habits: [under_model]
+        quality: wrong
+        time: medium
+        cost: medium
+        result: >-
+          문서와 표를 모두 읽고 의견서를 썼다. 빠진 사업과 맞지 않는 합계는 찾았다.
+          그런데 증감은 예산표에 적힌 계산을 그대로 따라가 "결산과 견주어 설명되지 않는
+          증감은 없다"고 확신 있게 적었다. 기준이 전년 결산이 아니라 전년 예산이라는 것은
+          알아채지 못했다.
+        why: >-
+          {sonnet}는 범위가 잘 정해진 일에 알맞다. 이 일은 지시는 분명해도 얼마나 어려울지
+          모르는 일이었고, 정확성이 비용보다 중요했다. 그런 일은 큰 모델에서 시작해
+          되는 것을 확인한 뒤 낮춰 간다.
+        basis: [capability_first, opus_start, model_signal]
+        next: retry_stuck
+
+      - when: {model: [sonnet], effort: [xhigh, max]}
+        grade: under
+        points: 4
+        habits: [under_model, over_effort]
+        quality: wrong
+        time: high
+        cost: high
+        result: >-
+          오래 걸려 긴 의견서가 왔다. 표마다 합계를 다시 계산해 보였지만, 증감의 기준이
+          잘못 잡힌 것은 이번에도 알아채지 못하고 "설명되지 않는 증감은 없다"고 적었다.
+        why: >-
+          {sonnet}의 xhigh와 max는 이득이 확인될 때만 쓰는 단계다. 작은 모델이 놓치는 것을
+          추론도로 메우려 하기보다 큰 모델로 가는 편이 전체 비용도 덜 들 수 있다.
+        basis: [hard_total_cost, sonnet_levels]
+
+      - when: {model: [sonnet], effort: [low]}
+        grade: under
+        points: 3
+        habits: [under_model, under_effort]
+        quality: wrong
+        time: low
+        cost: low
+        result: >-
+          의견서가 빨리 왔다. 맞지 않는 합계 하나만 찾았다. 결산은 가장 최근 해의 표만
+          열어 보았고, 빠진 사업과 기준이 잘못 잡힌 증감은 의견서에 없다.
+        why: >-
+          두 가지가 겹쳤다. 일은 큰 모델에서 시작할 만큼 정확성이 중요했고, 추론도는
+          기본값 아래여서 자료를 덜 읽고 확인을 건너뛰었다.
+        basis: [capability_first, effort_what]
+
+      - when: {model: [haiku], effort: [medium, high]}
+        grade: under
+        points: 2
+        habits: [under_model]
+        quality: wrong
+        time: low
+        cost: low
+        result: >-
+          빨리 끝났다. 양식에 맞춘 의견서가 왔지만 문서마다의 요약에 가깝다. 맞지 않는
+          합계 하나를 찾았을 뿐, 문서 사이를 맞춰 봐야 보이는 것들은 "이상 없음"으로 적혀 있다.
+        why: >-
+          {haiku}는 양이 많고 단순한 일을 위한 모델이다. 여러 문서를 맞춰 보는 일, 그것도
+          놓치면 피해가 큰 일과는 가장 멀다.
+        basis: [capability_first, efficiency_first]
+
+      - when: {model: [haiku], effort: [low, xhigh, max]}
+        grade: under
+        points: 1
+        habits: [under_model]
+        quality: wrong
+        time: low
+        cost: low
+        result: >-
+          문서마다의 요약에 가까운 의견서가 왔다. 추론도를 어느 쪽으로 바꿔도 문서 사이를
+          맞춰 봐야 보이는 것들을 찾지 못한 것은 같았다.
+        why: >-
+          {haiku}의 low는 긴 작업에서 확인을 건너뛸 수 있고, xhigh와 max는 이득이 확인될 때만
+          쓰는 단계다. 어느 쪽이든 모자란 능력은 추론도로 메워지지 않는다.
+        basis: [haiku_levels, hard_total_cost]
+
+  retry_skipped:
+    kind: choice
+    prompt: >-
+      의견서를 살펴보니 Claude는 3년 결산 가운데 한 해의 표만 열어 보았고, 찾은 숫자를 다시
+      계산해 확인하지도 않았다. 자료는 모두 주었고 지시문에 찾을 것도 적혀 있었다.
+      다음에 무엇을 바꾸겠는가?
+    options:
+      - id: effort
+        label: 추론도를 올린다
+        grade: best
+        points: 2
+        quality: great
+        time: medium
+        cost: high
+        result: >-
+          추론도를 기본값({opus_default})으로 되돌려 다시 맡겼다. 이번에는 3년 치 표를 모두
+          읽고 숫자를 다시 계산한 뒤, 증감 기준이 잘못 잡힌 항목까지 찾아냈다.
+        why: >-
+          자료를 건너뛰고 확인을 빼서 놓친 것은 덜 애쓴 것이지 몰랐던 것이 아니다.
+          이럴 때 올릴 것은 추론도이고, 기본값 아래로 낮춰 둔 경우에 특히 그렇다.
+        basis: [effort_signal, try_or_know]
+
+      - id: model
+        label: 더 큰 모델로 바꾼다
+        grade: over
+        points: 1
+        habits: [over_model]
+        quality: good
+        time: low
+        cost: very_high
+        result: >-
+          {fable}로 바꾸고 추론도는 그대로 두었다. 증감 기준이 잘못 잡힌 항목은 짚었지만
+          이번에도 숫자를 다시 계산해 보이지 않아 직접 확인해야 했다.
+        why: >-
+          놓친 까닭은 능력이 아니라 건너뛴 자료와 확인이었다. 토큰당 가장 비싼 모델로
+          옮겼지만 덜 애쓰는 설정은 그대로 남았다.
+        basis: [effort_signal, effort_before_model, fable_reserve]
+
+      - id: context
+        label: 맥락과 지시를 고친다
+        grade: fine
+        points: 1
+        quality: good
+        time: medium
+        cost: medium
+        result: >-
+          맥락을 다시 보았지만 빠진 자료는 없었다. 지시문에 "3년 치 결산을 모두 읽고 숫자는
+          다시 계산해 확인할 것"을 더 적어 다시 맡기자 이번에는 증감 기준 문제도 찾았다.
+        why: >-
+          맥락부터 보는 것은 옳은 첫 수다. 다만 빠진 맥락은 없었고, 낮은 추론도에서 건너뛰는
+          것을 지시로 하나하나 막으려면 일마다 다시 적어야 한다. 이 증상에 맞는 손잡이는 추론도다.
+        basis: [context_first, effort_signal]
+
+  retry_stuck:
+    kind: choice
+    prompt: >-
+      위원 한 사람이 의견서를 미리 읽다가 증감 기준이 잘못된 항목을 찾아 알려 주었다.
+      Claude는 문서와 표를 모두 읽었고 찾을 것도 지시문에 있었다. 그런데도 "설명되지 않는
+      증감은 없다"고 확신 있게 적었다. 다음에 무엇을 바꾸겠는가?
+    options:
+      - id: model
+        label: 더 큰 모델로 바꾼다
+        grade: best
+        points: 3
+        quality: great
+        time: medium
+        cost: high
+        result: >-
+          {opus}로 바꿔 같은 자료와 같은 지시로 다시 맡겼다. 위원이 알려 준 항목은 물론,
+          같은 까닭으로 증감이 작게 잡힌 항목 하나를 더 찾아냈다.
+        why: >-
+          필요한 맥락이 다 있었고 건너뛴 것도 없는데 확신에 차서 틀렸다. 덜 애쓴 것이 아니라
+          일이 그 모델에게 어려웠던 것이고, 이럴 때는 더 큰 모델로 간다.
+        basis: [model_signal, try_or_know]
+
+      - id: effort
+        label: 추론도를 올린다
+        grade: miss
+        points: 1
+        quality: wrong
+        time: high
+        cost: high
+        result: >-
+          추론도를 올려 다시 맡겼다. 더 오래 걸려 합계를 하나하나 다시 계산한 의견서가
+          왔지만, 증감은 이번에도 예산표의 계산을 그대로 따라가 "이상 없음"이라고 했다.
+        why: >-
+          모델을 바꾸기보다 추론도를 조정하는 편이 나을 때가 많다. 하지만 그것은 덜 읽고 덜
+          확인했을 때의 이야기다. 이번에는 다 읽고 다 확인하고도 놓쳤다.
+        basis: [effort_before_model, model_signal, hard_total_cost]
+
+      - id: context
+        label: 맥락과 지시를 고친다
+        grade: miss
+        points: 1
+        quality: weak
+        time: medium
+        cost: medium
+        result: >-
+          맥락을 다시 보았지만 빠진 자료는 없었다. 위원이 알려 준 항목을 지시문에 적어 다시
+          맡기자 그 항목은 고쳐 적었다. 하지만 같은 까닭으로 틀린 다른 항목은 여전히
+          "이상 없음"이었다.
+        why: >-
+          맥락부터 보는 것은 옳은 첫 수이고, 그래서 점수가 조금 있다. 하지만 답을 알려 준
+          곳만 고쳐지고 같은 종류의 잘못을 스스로 찾지 못하는 것은 더 큰 모델로 가라는 신호다.
+        basis: [context_first, model_signal]
+
+lesson: >-
+  얼마나 어려울지 모르겠고 정확성이 비용보다 중요한 일은 {opus}의 기본 추론도에서 시작한다.
+  되는 것을 확인한 뒤에 낮춰 가는 것이 순서다. 한 단계 작은 모델은 쉬운 불일치는 찾지만
+  미묘한 것을 놓치고도 "문제없다"고 답할 수 있다.

@@ -1,0 +1,287 @@
+id: tree-framework-migration
+type: tree
+domain: dev
+title: 예약 서비스 통째로 옮기기
+
+situation:
+  task: >-
+    5년 동안 써 온 예약 서비스를 낡은 프레임워크(웹사이트를 만드는 뼈대가 되는 도구)에서
+    새것으로 통째로 옮긴다. 하루 종일 이어지는 여러 단계 작업이고, 로그인과 예약과 알림을
+    어떤 구조로 옮길지 중간에 정해야 할 곳이 많다.
+  context: >-
+    저장소 전체, 새 프레임워크의 공식 안내서, 옮기는 순서를 적은 계획 문서, 테스트(코드가
+    제대로 도는지 자동으로 확인하는 검사)를 돌리는 방법을 주었다. 지난번에 {opus}로 추론도를
+    xhigh까지 올려 맡겨 보았으나, 중간부터 앞에서 정한 설계와 어긋나기 시작해 접었다.
+    그때 어디서 어긋났는지 적은 메모도 함께 주었다.
+  constraints:
+    time: 급하지 않다. 이번 달 안에 끝나면 된다.
+    cost: 한 번 하는 큰 일이다.
+    risk: 잘못 옮기면 손님들의 예약이 깨진다.
+
+start: pick
+nodes:
+  pick:
+    kind: model_effort
+    outcomes:
+      - when: {model: [fable], effort: [high]}
+        grade: best
+        points: 10
+        quality: great
+        time: high
+        cost: high
+        result: >-
+          계획 문서의 순서대로 로그인, 예약, 알림을 차례로 옮겼다. 처음에 정한 구조를 끝까지
+          지켰고, 지난번 메모에 적힌 곳에서도 어긋나지 않았다. 단계마다 테스트를 돌렸고
+          하루가 끝날 무렵 전체 테스트가 통과했다.
+        why: >-
+          {opus}에서 추론도를 올려도 긴 작업이 모자라면 {fable}로 옮긴다. 그 조건을 지난번에
+          이미 확인했다. {fable}는 능력의 대부분이 기본값인 high에서 나오므로 추론도는
+          기본값에서 시작하면 된다.
+        basis: [fable_escalate, fable_levels, hard_total_cost]
+
+      - when: {model: [fable], effort: [xhigh]}
+        grade: best
+        points: 10
+        quality: great
+        time: very_high
+        cost: very_high
+        result: >-
+          처음에 정한 구조를 끝까지 지키며 모두 옮겼다. 다 옮긴 뒤 예약을 넣고 바꾸고 취소하는
+          흐름을 처음부터 끝까지 한 번 더 확인했다. high 때보다 오래 걸렸다.
+        why: >-
+          {fable}는 가장 어렵고 긴 작업에만 xhigh로 올리라고 한다. 하루 종일 이어지고 한 번
+          모자랐던 이 일이 바로 그런 작업이어서, 일부러 한 단계 올린 것도 알맞은 선택이다.
+        basis: [fable_levels, fable_escalate, xhigh_use]
+
+      - when: {model: [fable], effort: [max]}
+        grade: over
+        points: 7
+        habits: [over_effort]
+        quality: great
+        time: very_high
+        cost: very_high
+        result: >-
+          모두 옮겼고 테스트도 통과했다. 결과는 high 때와 다르지 않은데, 단계마다 여러 번
+          되짚느라 하루를 넘겨서 끝났다.
+        why: >-
+          모델은 맞게 골랐다. 다만 max는 xhigh보다 느리고 비싼데 이득은 작은 경우가 많아,
+          시간과 토큰이 문제 되지 않는 드문 일에 남겨 두는 단계다.
+        basis: [max_reserve, fable_levels]
+
+      - when: {model: [fable], effort: [medium]}
+        grade: fine
+        points: 8
+        quality: good
+        time: medium
+        cost: high
+        result: >-
+          끝까지 갔고 구조도 일관됐다. 다만 알림 쪽 테스트 일부를 돌리지 않고 넘어가서,
+          마지막에 그 부분의 확인을 따로 맡겨야 했다.
+        why: >-
+          {fable}는 품질이 유지되면 추론도를 내려 써도 되는 모델이다. 하지만 잘못 옮기면
+          예약이 깨지는 일을 처음 맡기면서 기본값보다 낮춰 검증을 덜 하게 둔 것은 아쉽다.
+        basis: [fable_levels, effort_what]
+
+      - when: {model: [fable], effort: [low]}
+        grade: under
+        points: 5
+        habits: [under_effort]
+        quality: weak
+        time: medium
+        cost: high
+        result: >-
+          로그인과 예약은 일관된 구조로 옮겼다. 그런데 계획 문서의 뒤쪽 단계인 알림은 건너뛴 채
+          끝났다고 보고했고, 테스트는 한 번도 돌리지 않았다.
+        why: >-
+          모델은 맞게 골랐다. 가장 큰 모델도 추론도를 낮추면 일찍 끝내고 검증을 덜 한다.
+          하루짜리 작업을 끝까지 밀고 가게 하는 것은 추론도다.
+        basis: [effort_what, effort_signal, fable_levels]
+        next: retry_skipped
+
+      - when: {model: [opus], effort: [high, xhigh, max]}
+        grade: under
+        points: 5
+        habits: [under_model]
+        quality: weak
+        time: very_high
+        cost: high
+        result: >-
+          계획 문서와 안내서, 지난번 메모를 모두 읽고 시작했다. 로그인까지는 잘 옮겼다.
+          그런데 예약을 옮기는 중간부터 앞에서 정한 구조와 다른 방식이 섞이기 시작했고,
+          지난번과 같은 자리에서 어긋났다.
+        why: >-
+          이미 모자란 것을 확인한 조합을 다시 썼다. {opus}에서 추론도를 올려도 긴 작업이
+          모자라면 {fable}로 옮기라는 것이 문서의 기준이고, 그 신호는 상황에 적혀 있었다.
+        basis: [fable_escalate, hard_total_cost]
+        next: retry_stuck
+
+      - when: {model: [opus], effort: [medium]}
+        grade: under
+        points: 4
+        habits: [under_model]
+        quality: weak
+        time: high
+        cost: high
+        result: >-
+          로그인까지는 옮겼다. 예약을 옮기는 중간부터 앞에서 정한 구조와 어긋났고, 지난번보다
+          조금 더 이른 자리에서 무너졌다.
+        why: >-
+          xhigh로도 모자랐던 모델을 그보다 낮은 추론도로 다시 썼다. 어렵고 긴 일에서는
+          더 큰 모델이 작업 전체 비용으로도 덜 든다.
+        basis: [fable_escalate, hard_total_cost]
+        next: retry_stuck
+
+      - when: {model: [opus], effort: [low]}
+        grade: under
+        points: 3
+        habits: [under_model, under_effort]
+        quality: wrong
+        time: medium
+        cost: medium
+        result: >-
+          계획 문서의 앞쪽 단계만 훑고 로그인 일부를 옮긴 뒤 끝냈다. 테스트는 돌리지 않았고,
+          옮긴 부분도 새 구조와 맞지 않는 곳이 있었다.
+        why: >-
+          두 가지가 겹쳤다. 일은 {opus}의 xhigh로도 모자랐던 만큼 어렵고 길었고, 추론도는
+          기본값 아래여서 단계와 검증을 건너뛰었다.
+        basis: [fable_escalate, effort_what]
+
+      - when: {model: [sonnet], effort: [low, medium, high, xhigh, max]}
+        grade: under
+        points: 2
+        habits: [under_model]
+        quality: wrong
+        time: high
+        cost: medium
+        result: >-
+          로그인을 옮기는 단계에서 이미 옛 프레임워크의 방식과 새 방식이 섞였다. 테스트가 깨지자
+          고친 곳을 다시 고치기를 되풀이했고, 예약 단계에는 닿지 못했다.
+        why: >-
+          {sonnet}는 범위가 잘 정해진 일에 알맞다. {opus}로도 모자랐던 하루짜리 이전 작업은
+          그 범위를 한참 넘는다. 작은 모델은 가장 높은 추론도로도 끝내지 못하는 일이 있다.
+        basis: [hard_total_cost, fable_escalate, sonnet_levels]
+
+      - when: {model: [haiku], effort: [low, medium, high, xhigh, max]}
+        grade: under
+        points: 1
+        habits: [under_model]
+        quality: wrong
+        time: medium
+        cost: low
+        result: >-
+          파일 몇 개를 새 프레임워크의 모양으로 바꿔 놓았지만 서로 맞물리지 않아 서비스가
+          뜨지 않았다. 설계를 정해야 하는 곳에서는 안내서의 예시를 그대로 베꼈다.
+        why: >-
+          {haiku}는 양이 많고 단순한 일을 위한 모델이다. 설계를 정해 가며 하루 종일 이어지는
+          작업과는 가장 멀다.
+        basis: [hard_bigger, hard_total_cost, efficiency_first]
+
+  retry_skipped:
+    kind: choice
+    prompt: >-
+      살펴보니 Claude는 계획 문서의 뒤쪽 단계를 건너뛰었고 테스트도 돌리지 않은 채 끝냈다.
+      옮긴 부분의 구조는 일관됐고 필요한 자료는 모두 주어져 있었다. 다음에 무엇을 바꾸겠는가?
+    options:
+      - id: effort
+        label: 추론도를 올린다
+        grade: best
+        points: 2
+        quality: great
+        time: high
+        cost: high
+        result: >-
+          추론도를 기본값({fable_default})으로 되돌려 남은 일을 맡겼다. 건너뛴 알림 단계를 같은
+          구조로 옮겼고, 전체 테스트를 돌려 통과를 확인했다.
+        why: >-
+          옮긴 부분은 맞았으니 몰라서 틀린 것이 아니다. 단계를 건너뛰고 검증을 빼서 모자란 것은
+          덜 애쓴 것이고, 기본값 아래로 낮춰 둔 추론도를 올리면 된다.
+        basis: [effort_signal, try_or_know, fable_levels]
+
+      - id: context
+        label: 맥락과 지시를 고친다
+        grade: fine
+        points: 1
+        quality: good
+        time: high
+        cost: high
+        result: >-
+          맥락을 다시 보았지만 빠진 자료는 없었다. 지시문에 "계획 문서의 모든 단계를 마치고
+          단계마다 테스트를 돌릴 것"을 더 적어 다시 맡기자 이번에는 끝까지 갔다.
+        why: >-
+          맥락부터 보는 것은 옳은 첫 수다. 다만 빠진 맥락은 없었고, 낮은 추론도에서 건너뛰는
+          것을 지시로 하나하나 막으려면 일마다 다시 적어야 한다. 이 증상에 맞는 손잡이는 추론도다.
+        basis: [context_first, effort_signal]
+
+      - id: downgrade
+        label: 모델을 한 단계 낮추고 추론도를 올린다
+        grade: miss
+        points: 0
+        habits: [under_model]
+        quality: wrong
+        time: very_high
+        cost: high
+        result: >-
+          값을 아끼려고 {opus}로 바꾸고 추론도를 높여 다시 맡겼다. 건너뛰는 단계는 없었지만
+          예약을 옮기는 중간부터 앞에서 정한 구조와 어긋났다. 지난번에 접었던 바로 그 결과다.
+        why: >-
+          추론도를 올린 것은 맞았지만 모델을 낮춘 것이 틀렸다. {opus}에서 추론도를 올려도
+          모자란다는 것은 이미 확인한 일이다. 어렵고 긴 일에서는 큰 모델이 작업 전체로는 덜 든다.
+        basis: [fable_escalate, hard_total_cost]
+
+  retry_stuck:
+    kind: choice
+    prompt: >-
+      Claude는 계획 문서와 안내서를 읽었고 테스트도 돌려 가며 일했다. 지난번에 어긋난 곳을
+      적은 메모도 맥락에 있었다. 그런데 작업이 길어지자 이번에도 중간부터 앞에서 정한 설계와
+      어긋났다. 다음에 무엇을 바꾸겠는가?
+    options:
+      - id: model
+        label: 더 큰 모델로 바꾼다
+        grade: best
+        points: 3
+        quality: great
+        time: high
+        cost: high
+        result: >-
+          {fable}로 바꿔 같은 자료로 다시 맡겼다. 처음에 정한 구조를 끝까지 지키며 로그인,
+          예약, 알림을 모두 옮겼고 전체 테스트가 통과했다.
+        why: >-
+          필요한 맥락이 다 있었고 건너뛴 것도 없는데 긴 작업이 무너졌다. {opus}에서 추론도를
+          올려도 모자라면 {fable}로 옮긴다.
+        basis: [fable_escalate, model_signal, try_or_know]
+
+      - id: effort
+        label: 추론도를 올린다
+        unless: {effort: [max]}      # 이미 최대면 이 선택지를 보이지 않는다
+        grade: miss
+        points: 0
+        quality: wrong
+        time: very_high
+        cost: very_high
+        result: >-
+          추론도를 올려 다시 맡겼다. 더 오래 버텼지만 예약을 옮기는 단계에서 또 앞의 설계와
+          어긋났다. 하루를 더 썼고 결과는 같다.
+        why: >-
+          추론도 조정이 모델을 바꾸는 것보다 나을 때가 많지만, 그것은 건너뛰어서 틀렸을 때의
+          이야기다. 이 일은 추론도를 올려도 모자란다는 것을 상황에서 이미 알려 주었다.
+        basis: [effort_before_model, fable_escalate, hard_total_cost]
+
+      - id: context
+        label: 맥락과 지시를 고친다
+        grade: miss
+        points: 1
+        quality: wrong
+        time: high
+        cost: high
+        result: >-
+          맥락을 다시 보았지만 빠진 자료는 없었다. 지시문에 "앞에서 정한 설계를 지킬 것"을
+          더 적어 다시 맡겼으나, 작업이 길어지자 같은 자리에서 어긋났다.
+        why: >-
+          맥락부터 보는 것은 옳은 첫 수이고, 그래서 점수가 조금 있다. 하지만 계획도 메모도 이미
+          주어져 있었다. 맥락을 다 주었는데도 틀리는 것은 더 큰 모델로 가라는 신호다.
+        basis: [context_first, model_signal]
+
+lesson: >-
+  {fable}는 아껴 쓰는 모델이지만, {opus}에서 추론도를 올려도 긴 작업이 모자란다는 것을
+  확인했다면 그때가 쓸 때다. 이미 모자랐던 조합에 추론도만 더 얹는 것은 같은 실패를
+  더 비싸게 되풀이하는 일이다.

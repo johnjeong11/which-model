@@ -1,0 +1,280 @@
+# which-model 사실 모음
+#
+# 모델 이름, 추론도(effort) 단계, 기본값, 판단 기준은 이 파일 한 곳에서만 정한다.
+# 문제(data/scenarios/)는 여기의 id만 참조한다. 문제 글 안의 {haiku}, {opus_default} 같은
+# 자리표시는 이 파일의 값으로 바뀐다.
+#
+# 모델이 바뀌면: 아래 출처를 다시 읽고 이 파일을 고친 뒤 `python scripts/check_data.py`를 돌린다.
+# 이름, 가격, 기본값은 이 파일만 고치면 된다. 판단 기준(rules)이 달라졌다면 검사기가
+# 그 기준을 근거로 쓴 문제를 알려 주므로 그 문제의 점수와 해설을 다시 본다.
+#
+# 기준은 문서의 문장을 옮긴 것이 아니라 풀어 쓴 것이다. find는 원문에서 그 대목을 찾기 위한
+# 짧은 열쇠말이다.
+
+checked_on: 2026-12-17
+
+sources:
+  blog:
+    title: Choosing a Claude model and effort level in Claude Code
+    url: https://claude.com/blog/claude-model-and-effort-level-in-claude-code
+    published: 2026-07-07
+    note: >-
+      Claude Code 기준으로 쓴 글이다. 본문의 모델 이름은 글이 나온 때의 것(Fable 5, Opus 4.8)이라
+      모델 이름과 기본값은 아래 문서들을 따르고, 이 글에서는 판단 기준만 가져온다.
+      추론도 단계 이름과 모델별 기본값은 이 글에 없다.
+  choosing:
+    title: Choosing the right model
+    url: https://platform.claude.com/docs/en/about-claude/models/choosing-a-model
+  effort:
+    title: Effort
+    url: https://platform.claude.com/docs/en/build-with-claude/effort
+  overview:
+    title: Models overview
+    url: https://platform.claude.com/docs/en/models/overview
+
+learn_more:
+  - title: Anthropic Academy 강좌 목록
+    url: https://academy.claude.com/courses
+
+# 작은 모델에서 큰 모델 순서. 가격은 overview 표의 값(백만 토큰당 달러)이다.
+# 화면에는 금액 대신 상대 단계로 보여 준다.
+models:
+  - id: haiku
+    name: Haiku 5.5
+    full_name: Claude Haiku 5.5
+    api_id: claude-haiku-5-5
+    default_effort: medium
+    speed: Fastest
+    price: {input: 0.10, output: 0.50, from: true}   # 표에 "From"으로 적혀 있다
+    summary: 가장 빠르고 싼 모델. 양이 많고 단순한 일, 빠른 응답이 필요한 일에 쓴다.
+    good_for: [실시간 응답, 대량 처리, 분류·추출, 비용에 민감한 일, 보조 작업(서브에이전트)]
+    sources: [choosing, overview]
+  - id: sonnet
+    name: Sonnet 5.5
+    full_name: Claude Sonnet 5.5
+    api_id: claude-sonnet-5-5
+    default_effort: high
+    speed: Fast
+    price: {input: 2, output: 10}
+    summary: 속도와 능력의 균형. 범위가 잘 정해진 일을 맡긴다.
+    good_for: [범위가 분명한 버그 수정, 정해진 코드 작성, 자료 분석, 글쓰기, 도구를 쓰는 작업]
+    sources: [choosing, overview]
+  - id: opus
+    name: Opus 5.5
+    full_name: Claude Opus 5.5
+    api_id: claude-opus-5-5
+    default_effort: medium
+    speed: Moderate
+    price: {input: 4, output: 20}
+    summary: 복잡한 코딩과 지식 작업. 어떤 모델을 쓸지 모르겠을 때 문서가 권하는 출발점.
+    good_for: [여러 시간 이어지는 코딩, 큰 규모의 리팩터링, 복잡한 시스템 작업, 이미지가 많은 작업]
+    sources: [choosing, overview]
+  - id: fable
+    name: Fable 5.2
+    full_name: Claude Fable 5.2
+    api_id: claude-fable-5-2
+    default_effort: high
+    speed: Moderate
+    price: {input: 8, output: 40}
+    summary: 누구나 쓸 수 있는 모델 가운데 가장 능력이 높다. 토큰당 값도 가장 비싸다.
+    good_for: [몇 시간씩 이어지는 작업, 여러 단계의 깊은 조사, 분석에서 완성 문서까지 가는 일]
+    sources: [choosing, overview]
+
+# 선택지에 넣지 않은 모델
+not_offered:
+  - name: Claude Mythos 5.2
+    why: Fable 5.2와 능력이 같지만 Anthropic의 검증 프로그램을 거친 기관만 쓸 수 있다.
+    sources: [choosing, overview]
+
+# 낮은 단계에서 높은 단계 순서
+efforts:
+  - id: low
+    label: 낮음
+    summary: 가장 아낀다. 토큰을 크게 줄이는 대신 능력이 조금 떨어진다.
+    use: 속도와 비용이 가장 중요한 단순한 일, 보조 작업
+  - id: medium
+    label: 보통
+    summary: 속도, 비용, 성능의 균형.
+    use: 균형이 필요한 작업. {opus}와 {haiku}의 기본값
+  - id: high
+    label: 높음
+    summary: 좋은 결과에 필요한 만큼 쓴다.
+    use: 복잡한 추론, 어려운 코딩. {opus}와 {haiku}를 뺀 모델의 기본값
+  - id: xhigh
+    label: 매우 높음
+    summary: 오래 걸리는 일을 위해 더 멀리 간다.
+    use: 30분 넘게 이어지는 코딩·에이전트 작업
+  - id: max
+    label: 최대
+    summary: 토큰을 얼마나 쓰든 제한을 두지 않는다.
+    use: 가장 깊은 추론이 필요한 드문 일
+efforts_source: {src: effort, find: "Effort levels"}
+
+rules:
+  # ── 추론도 ──────────────────────────────────────────────
+  default_effort:
+    text: 대부분의 일은 그 모델의 기본 추론도로 한다. 모델마다 기본값이 다르다.
+    sources:
+      - {src: blog, find: "use the model's default effort level"}
+      - {src: effort, find: "Recommended effort levels"}
+  effort_is_preference:
+    text: >-
+      추론도는 일마다 바꾸는 값이라기보다 평소 취향에 가깝다. 꼼꼼함이나 속도를 분명히 더
+      원할 때 일부러 바꾼다.
+    sources:
+      - {src: blog, find: "general preference than a task-by-task decision"}
+  effort_what:
+    text: >-
+      추론도는 Claude가 얼마나 일하는지를 정한다. 얼마나 오래 생각하는지, 파일을 몇 개나 읽는지,
+      얼마나 검증하는지, 묻지 않고 어디까지 가는지가 달라진다. 낮으면 도구를 덜 쓰고 짧게 끝낸다.
+    sources:
+      - {src: blog, find: "how much work Claude does on your request"}
+      - {src: effort, find: "Effort with tool use"}
+  effort_not_inflate:
+    text: >-
+      추론도는 얼마나 멀리 갈 수 있는지를 정할 뿐 꼭 그만큼 가라는 뜻이 아니다. 쉬운 일에
+      높은 추론도를 줘도 사용량이 억지로 불어나지는 않는다.
+    sources:
+      - {src: blog, find: "won't artificially inflate usage for simple tasks"}
+  low_use:
+    text: low는 속도가 중요하거나 단순한 일에 쓴다. 응답 시간과 비용이 크게 준다.
+    sources:
+      - {src: effort, find: "Use low for speed-sensitive or simple tasks"}
+  xhigh_use:
+    text: xhigh는 가장 어렵고 오래 걸리는 코딩·에이전트 작업에, 이득을 확인한 뒤에 쓴다.
+    sources:
+      - {src: effort, find: "Step up to `xhigh` for your hardest long-running"}
+  max_reserve:
+    text: >-
+      max는 모델의 한계를 재 볼 때나 시간과 토큰이 문제 되지 않는 드문 일에 남겨 둔다.
+      xhigh보다 느리고 비싼데 이득은 작은 경우가 많다.
+    sources:
+      - {src: effort, find: "Reserve `max` for measuring the model's ceiling"}
+  haiku_levels:
+    text: >-
+      {haiku}는 대부분 medium으로 시작한다. low는 대화, 짧은 도구 작업, 단순한 대량 요청에 쓰고,
+      긴 작업에서는 검색이나 확인을 건너뛸 수 있다. high는 지식 작업과 지시를 엄격히 따라야 하는
+      일에 쓴다. xhigh와 max는 이득이 확인될 때만 쓰고, 그럴 때는 {sonnet}와 견주어 본다.
+    sources:
+      - {src: effort, find: "Start with `medium`"}
+  sonnet_levels:
+    text: >-
+      {sonnet}는 high로 시작한다. 도구를 여러 번 쓰는 작업은 범위가 잘 정해졌으면 medium,
+      어렵거나 길면 high. 대화처럼 응답 속도가 중요한 일은 medium이나 low.
+      xhigh와 max는 이득이 확인될 때만 쓴다.
+    sources:
+      - {src: effort, find: "Start with `high` unless your workload is agentic"}
+  fable_levels:
+    text: >-
+      {fable}는 high로 시작한다. 능력의 대부분이 이미 high에서 나온다. 가장 어렵고 긴 작업에만
+      xhigh로 올리고, 품질이 유지되면 medium이나 low로 내린다.
+    sources:
+      - {src: effort, find: "Start with `high`."}
+  length_by_prompt:
+    text: 답의 길이와 말투는 추론도가 아니라 지시문으로 바꾼다.
+    sources:
+      - {src: effort, find: "use your prompt to change reply length and tone"}
+
+  # ── 모델 ────────────────────────────────────────────────
+  routine_smaller:
+    text: >-
+      일상적인 일은 작은 모델에 맡긴다. 정확히 설명된 수정, 기계적인 변경, 이미 준 자료에 대한
+      질문이 그렇다. 속도가 오르고 비용이 줄며 품질은 그대로다.
+    sources:
+      - {src: blog, find: "Pick a smaller model when the work is routine"}
+  no_overpay:
+    text: 일이 필요로 하지 않는 능력에 값을 치를 이유가 없다.
+    sources:
+      - {src: blog, find: "no reason to pay for capability the task doesn't need"}
+  hard_bigger:
+    text: >-
+      정말 어려운 문제는 큰 모델에 맡긴다. 미묘한 버그, 낯선 분야, 설계 결정이 그렇다.
+    sources:
+      - {src: blog, find: "Pick a larger model when the problem is genuinely hard"}
+  small_needs_explicit:
+    text: >-
+      큰 모델은 모호한 일을 더 잘 다룬다. 작은 모델은 무엇을 어떻게 할지 구체적으로 일러 줄 때
+      잘한다.
+    sources:
+      - {src: blog, find: "specific instructions directing execution"}
+  fable_reserve:
+    text: >-
+      {fable}는 길고 여러 단계로 이어지는 일에서 가장 앞선다. 토큰당 값이 가장 비싸므로
+      필요한 일에 아껴 쓴다.
+    sources:
+      - {src: blog, find: "save it for the work that needs it"}
+      - {src: overview, find: "demanding reasoning and long-horizon agentic work"}
+  hard_total_cost:
+    text: >-
+      어렵고 긴 일에서는 큰 모델이 작업 전체 비용으로는 오히려 덜 들 수 있다. 작은 모델은
+      가장 높은 추론도로도 끝내지 못하는 일이 있다.
+    sources:
+      - {src: blog, find: "cannot even at the highest effort settings"}
+  opus_start:
+    text: 어떤 모델을 쓸지 모르겠으면 {opus}에서 시작한다.
+    sources:
+      - {src: overview, find: "start with Claude Opus 5.5 for most workloads"}
+  fable_escalate:
+    text: >-
+      {opus}에서 추론도를 올려도 어려운 추론이나 긴 작업이 모자라면 {fable}로 옮긴다.
+    sources:
+      - {src: choosing, find: "move to Claude Fable 5.2"}
+  efficiency_first:
+    text: >-
+      시험 삼아 만드는 일, 응답이 빨라야 하는 일, 비용에 민감한 일, 양이 많고 단순한 일은
+      {haiku}로 시작해 모자랄 때만 올린다.
+    sources:
+      - {src: choosing, find: "Option 1: Start efficiency-first"}
+  capability_first:
+    text: >-
+      정확성이 비용보다 중요한 복잡한 일은 {opus}로 시작해, 되는 것을 확인한 뒤 추론도나
+      모델을 낮춰 간다.
+    sources:
+      - {src: choosing, find: "Option 2: Start capability-first"}
+  effort_before_model:
+    text: 모델을 바꾸는 것보다 추론도를 조정하는 편이 나은 수단일 때가 많다.
+    sources:
+      - {src: choosing, find: "often a better lever than switching models"}
+  combine_models:
+    text: >-
+      싼 모델과 가장 좋은 모델을 섞어 대부분의 토큰을 싼 값에 쓴다. 싼 모델이 일하다 어려운
+      결정만 큰 모델에 묻거나, 큰 모델이 지휘하고 양 많은 일을 싼 모델에 나눠 준다.
+    sources:
+      - {src: choosing, find: "Combine models"}
+  eval_own:
+    text: 모델을 바꿀지는 자기 일로 만든 시험 문제로 견주어 보고 정한다.
+    sources:
+      - {src: choosing, find: "Decide whether to upgrade or change models"}
+
+  # ── 틀렸을 때 ───────────────────────────────────────────
+  context_first:
+    text: >-
+      결과가 틀렸으면 설정을 만지기 전에 준 맥락부터 본다. 지시문, 연결된 도구, 필요한 자료가
+      제대로 있었는지 확인한다.
+    sources:
+      - {src: blog, find: "examine the context you have provided"}
+  upstream_fix:
+    text: >-
+      그럴 일이 아닌데 추론도를 올리고 있다면 원인은 대개 그 앞에 있다. 맥락, 저장해 둔 지침,
+      일의 범위를 본다.
+    sources:
+      - {src: blog, find: "the fix is often upstream"}
+  try_or_know:
+    text: 틀린 까닭을 둘로 가른다. 덜 애썼는가, 몰랐는가.
+    sources:
+      - {src: blog, find: "did it not try hard enough, or did it not know enough"}
+  effort_signal:
+    text: >-
+      파일을 건너뛰었거나, 테스트를 돌리지 않았거나, 다시 확인하지 않아서 틀렸으면 추론도를 올린다.
+      추론도를 기본값 아래로 낮춰 두었을 때 특히 그렇다.
+    sources:
+      - {src: blog, find: "got it wrong by skipping a file"}
+  model_signal:
+    text: >-
+      필요한 맥락을 다 주었는데도 틀렸거나, 맥락을 더 줘도 확신에 차서 틀리면 더 큰 모델로 간다.
+    sources:
+      - {src: blog, find: "confidently wrong no matter how much context"}
+  heuristic_start:
+    text: 이 기준들은 출발점을 고르는 요령이지 굳은 규칙이 아니다.
+    sources:
+      - {src: blog, find: "a starting point, not a hard rule"}

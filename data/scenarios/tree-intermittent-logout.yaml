@@ -1,0 +1,330 @@
+id: tree-intermittent-logout
+type: tree
+domain: dev
+title: 가끔 로그인이 풀리는 버그
+
+situation:
+  task: >-
+    운영 중인 웹사이트에서 이용자의 로그인이 가끔 풀린다는 신고가 하루 몇 건씩 들어온다.
+    언제 일어나는지 아직 모르고, 직접 해 봐도 다시 일어나지 않는다. 원인을 찾아 고쳐 달라고 맡긴다.
+  context: >-
+    저장소 전체, 2주 치 오류 기록, 지금까지 세워 본 가설과 그것이 틀린 까닭을 적은 메모,
+    테스트 돌리는 방법을 모두 주었다. 로그인 상태를 다루는 코드는 인증, 캐시(자주 쓰는 값을
+    잠시 저장해 두는 곳), 배포 설정 세 군데에 걸쳐 있고, 지시문에 그 세 곳을 적었다.
+  constraints:
+    time: 급하지 않다. 오늘 안에 원인을 알면 된다.
+    cost: 한 번 하고 끝나는 일이다.
+    risk: 잘못 고친 것이 운영 서버에 올라가면 모든 이용자의 로그인이 풀릴 수 있다.
+
+start: pick
+nodes:
+  pick:
+    kind: model_effort
+    outcomes:
+      - when: {model: [opus], effort: [medium]}
+        grade: best
+        points: 10
+        quality: great
+        time: medium
+        cost: high
+        result: >-
+          세 군데 코드를 모두 읽고 오류 기록과 맞춰 본 뒤, 배포할 때 캐시의 이름표가 바뀌면서
+          일부 로그인 정보가 무효가 되는 것을 찾아냈다. 고친 뒤 테스트가 통과했다.
+        why: >-
+          원인을 모르고 다시 일어나지도 않는 미묘한 버그는 큰 모델을 고를 신호다.
+          복잡한 시스템 작업은 {opus}의 자리이고, 추론도는 기본값이면 된다.
+        basis: [hard_bigger, opus_start, default_effort]
+
+      - when: {model: [opus], effort: [high]}
+        grade: best
+        points: 10
+        quality: great
+        time: high
+        cost: high
+        result: >-
+          세 군데 코드를 모두 읽고 원인(배포할 때 캐시의 이름표가 바뀌는 문제)을 찾아냈다.
+          고친 뒤 관련 테스트를 넓게 돌려 다른 곳이 깨지지 않았는지도 확인했다. 조금 더 걸렸다.
+        why: >-
+          미묘한 버그는 큰 모델의 일이다. 추론도는 기본값이 원칙이지만, 잘못 고치면 피해가 큰
+          일이라 꼼꼼함을 더 원해 한 단계 올린 것은 일부러 고를 만한 선택이다.
+        basis: [hard_bigger, effort_is_preference, default_effort]
+
+      - when: {model: [opus], effort: [low]}
+        grade: under
+        points: 6
+        habits: [under_effort]
+        quality: weak
+        time: low
+        cost: medium
+        result: >-
+          답이 빨리 왔다. 그런데 인증 코드만 보고 수정안을 냈다. 캐시와 배포 설정은 열어 보지
+          않았고 테스트도 돌리지 않았다. 이대로는 운영 서버에 올릴 수 없다.
+        why: >-
+          모델은 맞게 골랐다. 추론도를 기본값 아래로 낮추면 파일을 덜 읽고 검증을 덜 한다.
+          잘못 고치면 피해가 큰 일에서 낮출 까닭이 없었다.
+        basis: [effort_what, effort_signal, default_effort]
+        next: retry_skipped
+
+      - when: {model: [opus], effort: [xhigh]}
+        grade: fine
+        points: 8
+        quality: great
+        time: high
+        cost: very_high
+        result: >-
+          원인을 찾아 고쳤고 테스트도 통과했다. 기본 추론도로 맡겼을 때와 결론이 같고, 더 오래 걸렸다.
+        why: >-
+          xhigh는 가장 어렵고 오래 이어지는 작업을 위한 단계다. 이 버그는 미묘하지만 긴 작업은
+          아니어서 기본값으로도 같은 결론에 닿는다.
+        basis: [xhigh_use, default_effort]
+
+      - when: {model: [opus], effort: [max]}
+        grade: over
+        points: 6
+        habits: [over_effort]
+        quality: great
+        time: very_high
+        cost: very_high
+        result: >-
+          원인을 찾아 고쳤다. 결론은 기본 추론도 때와 같고, 가장 오래 걸렸다.
+        why: >-
+          max는 xhigh보다 느리고 비싼데 이득은 작은 경우가 많다. 시간과 토큰이 문제 되지 않는
+          드문 일에 남겨 두는 단계다.
+        basis: [max_reserve, default_effort]
+
+      - when: {model: [fable], effort: [medium, high]}
+        grade: fine
+        points: 8
+        quality: great
+        time: medium
+        cost: very_high
+        result: >-
+          세 군데 코드를 읽고 원인을 찾아 고쳤다. 테스트도 통과했다.
+        why: >-
+          결과는 좋다. 다만 {fable}는 토큰당 값이 가장 비싸고, 문서는 {opus}에서 추론도를
+          올려도 모자랄 때 옮기라고 한다. 버그 하나를 찾는 일은 {opus}로 닿는 범위다.
+        basis: [fable_reserve, fable_escalate]
+
+      - when: {model: [fable], effort: [low]}
+        grade: fine
+        points: 7
+        quality: good
+        time: low
+        cost: high
+        result: >-
+          원인은 맞게 짚었다. 그런데 테스트를 돌리지 않고 끝내서, 올리기 전에 직접 확인해야 했다.
+        why: >-
+          가장 큰 모델은 낮은 추론도에서도 남들이 놓치는 것을 본다. 하지만 추론도를 기본값
+          아래로 두면 검증을 덜 하고, 값은 여전히 가장 비싼 모델의 값이다.
+        basis: [fable_reserve, effort_what]
+
+      - when: {model: [fable], effort: [xhigh, max]}
+        grade: over
+        points: 5
+        habits: [over_model, over_effort]
+        quality: great
+        time: very_high
+        cost: very_high
+        result: >-
+          원인을 찾아 고쳤다. 결론은 {opus}의 기본 추론도 때와 같고, 훨씬 오래 걸렸다.
+        why: >-
+          가장 큰 모델에 가장 높은 쪽 추론도를 얹었다. 몇 시간씩 이어지는 작업을 위한 조합이고,
+          버그 하나를 찾는 데에는 과하다.
+        basis: [fable_reserve, xhigh_use, max_reserve]
+
+      - when: {model: [sonnet], effort: [medium, high]}
+        grade: under
+        points: 4
+        habits: [under_model]
+        quality: wrong
+        time: medium
+        cost: medium
+        result: >-
+          세 군데 코드를 모두 읽고 테스트도 돌린 뒤, 로그인 유지 시간이 짧은 것이 원인이라고
+          확신 있게 답했다. 시험 서버에 올려 지켜보니 이튿날 같은 신고가 또 들어왔다.
+          메모에 이미 틀린 가설로 적어 둔 방향이었다.
+        why: >-
+          {sonnet}는 범위가 분명한 버그 수정에 알맞다. 이 버그는 원인도 모르고 다시 일어나지도
+          않아 범위가 분명하지 않았다. 큰 모델을 고를 신호가 처음부터 있었다.
+        basis: [hard_bigger, model_signal]
+        next: retry_stuck
+
+      - when: {model: [sonnet], effort: [xhigh, max]}
+        grade: under
+        points: 3
+        habits: [under_model, over_effort]
+        quality: wrong
+        time: high
+        cost: high
+        result: >-
+          오래 걸려 긴 분석이 왔다. 세 군데를 모두 읽고 테스트도 돌렸지만, 로그인 유지 시간이
+          원인이라는 틀린 결론을 확신 있게 냈다. 시험 서버에서 같은 문제가 다시 나타났다.
+        why: >-
+          작은 모델은 가장 높은 추론도로도 닿지 못하는 일이 있다. 어려운 일에서는 모자란 능력을
+          추론도로 메우는 것보다 큰 모델이 전체 비용도 덜 들 수 있다.
+        basis: [hard_total_cost, hard_bigger]
+
+      - when: {model: [sonnet], effort: [low]}
+        grade: under
+        points: 2
+        habits: [under_model, under_effort]
+        quality: wrong
+        time: low
+        cost: low
+        result: >-
+          답이 빨리 왔다. 인증 코드만 보고 로그인 유지 시간을 늘리자고 했다. 캐시와 배포 설정은
+          열어 보지 않았고 테스트도 돌리지 않았다. 원인이 아니었다.
+        why: >-
+          두 가지가 겹쳤다. 문제는 큰 모델이 필요한 만큼 어려웠고, 추론도는 기본값 아래여서
+          파일과 검증을 건너뛰었다.
+        basis: [hard_bigger, effort_what]
+
+      - when: {model: [haiku], effort: [medium, high]}
+        grade: under
+        points: 2
+        habits: [under_model]
+        quality: wrong
+        time: low
+        cost: low
+        result: >-
+          빨리 끝났다. 세 군데 코드를 읽고 테스트도 돌린 뒤, 브라우저 설정 문제라고 확신 있게
+          답했다. 시험 서버에서 같은 문제가 다시 나타났다.
+        why: >-
+          {haiku}는 양이 많고 단순한 일을 위한 모델이다. 원인을 모르는 미묘한 버그, 그것도
+          잘못 고치면 피해가 큰 일과는 가장 멀다.
+        basis: [hard_bigger, efficiency_first]
+        next: retry_stuck
+
+      - when: {model: [haiku], effort: [xhigh, max]}
+        grade: under
+        points: 1
+        habits: [under_model, over_effort]
+        quality: wrong
+        time: medium
+        cost: medium
+        result: >-
+          더 오래 걸렸고 설명도 길어졌지만, 브라우저 설정 문제라는 틀린 결론은 같았다.
+        why: >-
+          {haiku}의 xhigh와 max는 이득이 확인될 때만 쓰고, 그럴 바에는 {sonnet}와 견주어
+          보라는 단계다. 모자란 능력은 추론도로 메워지지 않는다.
+        basis: [haiku_levels, hard_total_cost]
+
+      - when: {model: [haiku], effort: [low]}
+        grade: under
+        points: 1
+        habits: [under_model, under_effort]
+        quality: wrong
+        time: low
+        cost: low
+        result: >-
+          가장 빨리 끝났다. 인증 코드 한 곳만 보고 고쳤고 테스트는 돌리지 않았다. 원인이 아니었다.
+        why: >-
+          가장 작은 모델을 가장 낮은 추론도로, 가장 어렵고 피해가 큰 일에 썼다.
+        basis: [hard_bigger, effort_what]
+
+  retry_skipped:
+    kind: choice
+    prompt: >-
+      결과를 살펴보니 Claude는 캐시와 배포 설정 파일을 열지 않았고 테스트도 돌리지 않았다.
+      필요한 자료는 모두 닿는 곳에 있었고 지시문에도 세 곳이 적혀 있었다. 다음에 무엇을 바꾸겠는가?
+    options:
+      - id: effort
+        label: 추론도를 올린다
+        grade: best
+        points: 2
+        quality: great
+        time: medium
+        cost: high
+        result: >-
+          추론도를 기본값({opus_default})으로 되돌려 다시 맡겼다. 이번에는 세 군데를 모두 읽고
+          테스트를 돌린 뒤, 배포할 때 캐시의 이름표가 바뀌는 원인을 찾아냈다.
+        why: >-
+          파일을 건너뛰고 검증을 빼서 틀린 것은 덜 애쓴 것이지 몰랐던 것이 아니다.
+          이럴 때 올릴 것은 추론도이고, 기본값 아래로 낮춰 둔 경우에 특히 그렇다.
+        basis: [effort_signal, try_or_know]
+
+      - id: model
+        label: 더 큰 모델로 바꾼다
+        grade: over
+        points: 1
+        habits: [over_model]
+        quality: good
+        time: low
+        cost: very_high
+        result: >-
+          {fable}로 바꾸고 추론도는 그대로 두었다. 원인은 맞게 짚었지만 이번에도 테스트는
+          돌리지 않아 직접 확인해야 했다.
+        why: >-
+          틀린 까닭은 능력이 아니라 건너뛴 파일과 검증이었다. 토큰당 가장 비싼 모델로 옮겼지만
+          덜 애쓰는 설정은 그대로 남았다.
+        basis: [effort_signal, fable_reserve]
+
+      - id: context
+        label: 맥락과 지시를 고친다
+        grade: fine
+        points: 1
+        quality: good
+        time: medium
+        cost: medium
+        result: >-
+          맥락을 다시 보았지만 빠진 것은 없었다. 지시문에 "세 군데를 모두 읽고 테스트를 돌릴 것"을
+          더 적어 다시 맡기자 이번에는 원인을 찾았다.
+        why: >-
+          맥락부터 보는 것은 옳은 첫 수다. 다만 빠진 맥락은 없었고, 낮은 추론도에서 건너뛰는
+          것을 지시로 하나하나 막으려면 일마다 다시 적어야 한다. 이 증상에 맞는 손잡이는 추론도다.
+        basis: [context_first, effort_signal]
+
+  retry_stuck:
+    kind: choice
+    prompt: >-
+      Claude는 세 군데 코드를 모두 읽었고 테스트도 돌렸다. 오류 기록과 틀린 가설을 적은 메모도
+      맥락에 있었다. 그런데도 틀린 원인을 확신 있게 내놓았다. 다음에 무엇을 바꾸겠는가?
+    options:
+      - id: model
+        label: 더 큰 모델로 바꾼다
+        grade: best
+        points: 3
+        quality: great
+        time: medium
+        cost: high
+        result: >-
+          {opus}로 바꿔 같은 자료로 다시 맡겼다. 배포할 때 캐시의 이름표가 바뀌면서 일부 로그인
+          정보가 무효가 되는 것을 찾아냈고, 고친 뒤 테스트가 통과했다.
+        why: >-
+          필요한 맥락이 다 있었고 건너뛴 것도 없는데 확신에 차서 틀렸다. 덜 애쓴 것이 아니라
+          문제가 그 모델에게 어려웠던 것이고, 이럴 때는 더 큰 모델로 간다.
+        basis: [model_signal, try_or_know]
+
+      - id: effort
+        label: 추론도를 올린다
+        grade: miss
+        points: 1
+        quality: wrong
+        time: high
+        cost: high
+        result: >-
+          추론도를 올려 다시 맡겼다. 더 오래 걸려 더 긴 설명이 왔지만 같은 틀린 원인을 가리켰다.
+        why: >-
+          모델을 바꾸기보다 추론도를 조정하는 편이 나을 때가 많다. 하지만 그것은 덜 읽고 덜
+          확인했을 때의 이야기다. 이번에는 다 읽고 다 확인하고도 틀렸다.
+        basis: [effort_before_model, model_signal, hard_total_cost]
+
+      - id: context
+        label: 맥락과 지시를 고친다
+        grade: miss
+        points: 1
+        quality: wrong
+        time: medium
+        cost: medium
+        result: >-
+          맥락을 다시 보았지만 빠진 자료는 없었다. 지시문을 더 자세히 써서 다시 맡겨도 같은
+          틀린 원인을 내놓았다.
+        why: >-
+          맥락부터 보는 것은 옳은 첫 수이고, 그래서 점수가 조금 있다. 하지만 맥락을 더 줘도
+          확신에 차서 틀리는 것은 더 큰 모델로 가라는 신호다.
+        basis: [context_first, model_signal]
+
+lesson: >-
+  원인을 모르는 미묘한 버그는 큰 모델을 고를 신호다. 그리고 틀렸을 때 무엇을 바꿀지는
+  어떻게 틀렸는지가 정한다. 파일과 검증을 건너뛰었으면 추론도, 다 읽고도 확신에 차서
+  틀렸으면 더 큰 모델이다.

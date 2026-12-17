@@ -1,0 +1,92 @@
+id: diag-classify-quota
+type: diagnose
+domain: general
+title: 분류는 맞는데 한도가 바닥났다
+
+situation:
+  task: >-
+    매주 들어오는 고객 문의 2,000건을 정해진 여덟 범주(배송, 환불, 결제, 계정 등)로 나누는 일을
+    맡긴다.
+  context: >-
+    범주마다 정의와 예시 세 개씩을 지시문에 적었고, 문의 글 전체를 주었다. 어떤 모델을 쓸지
+    모르겠으면 {opus}로 시작하라는 말을 듣고 그렇게 골랐다.
+  constraints:
+    time: 주 초에 끝나면 된다.
+    cost: 매주 반복하는 일이고, 같은 요금제 한도로 다른 일도 해야 한다.
+    risk: 몇 건이 잘못 나뉘어도 담당자가 읽다가 바로잡을 수 있다.
+  used: {model: opus, effort: medium}
+  outcome: >-
+    분류는 정확하다. 표본을 뽑아 확인해 보니 잘못 나뉜 것이 거의 없다. 그런데 이 일 하나로
+    그 주의 요금제 한도를 거의 다 써서, 다른 일을 맡기지 못했다.
+
+start: fix
+nodes:
+  fix:
+    kind: choice
+    prompt: 다음 주에도 같은 일을 해야 한다. 무엇을 바꾸겠는가?
+    options:
+      - id: effort_down
+        label: 추론도를 낮춘다
+        grade: fine
+        points: 6
+        quality: good
+        time: medium
+        cost: high
+        result: >-
+          {opus}를 그대로 두고 추론도를 low로 낮췄다. 분류는 여전히 정확하고 사용량도 줄었다.
+          그래도 이 일이 한도의 큰 몫을 차지한다.
+        why: >-
+          단순한 일에 low를 쓰면 시간과 비용이 준다. 모델을 바꾸기 전에 추론도부터 만져 보는
+          것도 흔히 좋은 수다. 다만 토큰 하나의 값은 모델이 정하므로, 2,000건에 큰 모델의 값을
+          치르는 것은 그대로다.
+        basis: [low_use, effort_before_model, no_overpay]
+
+      - id: split
+        label: 여러 날로 나눠서 맡긴다
+        grade: miss
+        points: 1
+        quality: good
+        time: high
+        cost: very_high
+        result: >-
+          하루에 400건씩 닷새에 나눠 맡겼다. 분류는 정확하다. 하지만 한 주에 쓰는 양은 같아서
+          다른 일에 쓸 한도는 이번에도 남지 않았다.
+        why: >-
+          나눠 맡겨도 드는 값은 같다. 문제는 한꺼번에 맡긴 것이 아니라, 일이 필요로 하지 않는
+          능력에 값을 치르고 있다는 것이다.
+        basis: [no_overpay, routine_smaller]
+
+      - id: model_down
+        label: 더 작은 모델로 바꾼다
+        grade: best
+        points: 10
+        quality: good
+        time: low
+        cost: low
+        result: >-
+          {haiku}로 바꿔 같은 지시문으로 맡겼다. 표본을 확인해 보니 분류는 달라지지 않았고,
+          더 빨리 끝났으며 한도는 조금만 썼다.
+        why: >-
+          범주와 예시가 분명한 분류는 양이 많고 단순한 일이다. 이런 일은 작은 모델로 시작해
+          모자랄 때만 올린다. {opus}는 어떤 모델을 쓸지 모를 때의 출발점인데, 이 일은 모를 일이
+          아니었다.
+        basis: [routine_smaller, efficiency_first, no_overpay]
+
+      - id: context
+        label: 맥락과 지시를 고친다
+        grade: miss
+        points: 3
+        quality: good
+        time: medium
+        cost: very_high
+        result: >-
+          지시문을 다시 살폈지만 빠지거나 헷갈리는 곳은 없었다. 예시를 줄여 지시문을 짧게 해
+          보았으나 사용량은 거의 그대로였다.
+        why: >-
+          맥락부터 보는 것은 옳은 첫 수여서 점수가 조금 있다. 하지만 결과는 처음부터 맞았다.
+          바꿀 것은 지시가 아니라 이 일에 쓰는 모델의 값이다.
+        basis: [context_first, no_overpay]
+
+lesson: >-
+  결과가 맞아도 값이 과하면 고칠 일이다. 범주가 분명한 대량 분류 같은 일상적인 일은 작은 모델로
+  옮기면 품질은 그대로이고 속도와 비용이 달라진다. 추론도를 낮추는 것은 그다음 수단이다.

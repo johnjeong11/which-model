@@ -1,0 +1,241 @@
+id: tree-mechanical-rename
+type: tree
+domain: dev
+title: 함수 이름 한꺼번에 바꾸기
+
+situation:
+  task: >-
+    낡은 함수(이름을 붙여 둔 코드 한 토막) 이름 하나를 새 이름으로 바꾼다. 그 이름이 쓰인
+    곳은 12개 파일에 흩어져 있다. 이름만 바꾸면 되고 따로 판단할 것은 없다.
+  context: >-
+    옛 이름과 새 이름, 저장소, 테스트(코드가 제대로 도는지 자동으로 확인하는 검사)를 돌리는
+    방법을 주었다. 지시문에는 "이 이름이 쓰인 곳을 모두 찾아 바꾸고 테스트를 돌려 줘"라고 적었다.
+  constraints:
+    time: 다음 작업이 이것을 기다리고 있어 곧바로 필요하다.
+    cost: 이런 정리는 자주 있는 일이다.
+    risk: 빠뜨린 곳이 있으면 테스트가 바로 알려 준다.
+
+start: pick
+nodes:
+  pick:
+    kind: model_effort
+    outcomes:
+      - when: {model: [haiku], effort: [medium]}
+        grade: best
+        points: 10
+        quality: good
+        time: low
+        cost: low
+        result: >-
+          옛 이름이 쓰인 곳을 저장소에서 찾아 12개 파일을 모두 바꿨다. 테스트를 돌려 통과를
+          확인했고 금방 끝났다.
+        why: >-
+          무엇을 무엇으로 바꿀지 정해져 있고 판단할 것이 없는 기계적인 변경이다. 이런 일은
+          작은 모델과 그 모델의 기본 추론도로 충분하고, 빠르고 싸며 품질은 그대로다.
+        basis: [routine_smaller, efficiency_first, default_effort]
+
+      - when: {model: [haiku], effort: [high]}
+        grade: fine
+        points: 9
+        quality: good
+        time: low
+        cost: low
+        result: >-
+          12개 파일을 모두 바꾸고 테스트를 통과시켰다. 결과는 기본 추론도 때와 다르지 않다.
+        why: >-
+          지시를 엄격히 따라야 하는 일에 high를 쓰는 것은 문서가 드는 쓰임새 가운데 하나다.
+          다만 이 일은 기본값으로 이미 충분했다.
+        basis: [haiku_levels, default_effort]
+
+      - when: {model: [haiku], effort: [low]}
+        grade: under
+        points: 6
+        habits: [under_effort]
+        quality: weak
+        time: low
+        cost: low
+        result: >-
+          가장 빨리 끝났다. 그런데 이름이 쓰인 곳을 한 번만 찾아보고 10개 파일만 바꿨고,
+          테스트는 돌리지 않았다. 직접 테스트를 돌리자 남은 두 파일에서 오류가 났다.
+        why: >-
+          {haiku}의 low는 대화나 짧은 요청을 위한 단계이고, 여러 단계를 거치는 작업에서는
+          검색이나 확인을 건너뛸 수 있다. 일은 쉬웠지만 12개 파일을 빠짐없이 찾는 데에는
+          기본값이 필요했다.
+        basis: [haiku_levels, effort_what]
+        next: retry_skipped
+
+      - when: {model: [haiku], effort: [xhigh]}
+        grade: over
+        points: 7
+        habits: [over_effort]
+        quality: good
+        time: medium
+        cost: medium
+        result: >-
+          12개 파일을 모두 바꾸고 테스트를 통과시켰다. 결과는 기본 추론도 때와 같고,
+          기다리던 다음 작업을 조금 늦게 시작했다.
+        why: >-
+          {haiku}의 xhigh는 이득이 확인된 일에만 쓰라는 단계다. 판단할 것이 없는 변경에서는
+          더 멀리 가서 얻는 것이 없다.
+        basis: [haiku_levels, default_effort]
+
+      - when: {model: [haiku], effort: [max]}
+        grade: over
+        points: 5
+        habits: [over_effort]
+        quality: good
+        time: high
+        cost: medium
+        result: >-
+          12개 파일을 모두 바꿨다. 결과는 기본 추론도 때와 같은데, 곧바로 필요한 일치고는
+          오래 걸려 다음 작업이 한참 밀렸다.
+        why: >-
+          max는 시간과 토큰이 문제 되지 않는 드문 일을 위한 단계다. 곧바로 필요한 기계적인
+          변경과는 맞지 않는다.
+        basis: [max_reserve, haiku_levels]
+
+      - when: {model: [sonnet], effort: [low, medium, high]}
+        grade: fine
+        points: 8
+        quality: good
+        time: low
+        cost: medium
+        result: >-
+          12개 파일을 모두 바꾸고 테스트를 통과시켰다. {haiku}로 맡겼을 때와 바뀐 내용이
+          한 글자도 다르지 않다.
+        why: >-
+          {sonnet}는 정해진 코드 작업을 잘하고 결과도 좋다. 다만 기계적인 변경은 작은 모델도
+          같은 결과를 내므로, 자주 있는 일에 매번 더 비싼 값을 치르는 셈이다.
+        basis: [routine_smaller, no_overpay]
+
+      - when: {model: [sonnet], effort: [xhigh, max]}
+        grade: over
+        points: 5
+        habits: [over_effort]
+        quality: good
+        time: medium
+        cost: high
+        result: >-
+          12개 파일을 모두 바꿨다. 이름 하나 바꾸는 일에 관련 코드를 두루 읽고 나서야 끝냈고,
+          다음 작업이 밀렸다.
+        why: >-
+          {sonnet}의 xhigh와 max는 이득이 확인될 때만 쓰는 단계다. 필요 없는 모델 값에
+          필요 없는 추론도까지 얹었다.
+        basis: [sonnet_levels, no_overpay]
+
+      - when: {model: [opus], effort: [low, medium, high]}
+        grade: over
+        points: 6
+        habits: [over_model]
+        quality: good
+        time: medium
+        cost: high
+        result: >-
+          12개 파일을 모두 바꾸고 테스트를 통과시켰다. 바뀐 내용은 {haiku}로 맡겼을 때와 같고
+          조금 더 걸렸다.
+        why: >-
+          {opus}는 어떤 모델을 쓸지 모를 때의 출발점이다. 이 일은 모를 일이 아니라 분명히
+          기계적인 변경이었다. 결과는 같고 값만 더 든다.
+        basis: [routine_smaller, no_overpay, opus_start]
+
+      - when: {model: [opus], effort: [xhigh, max]}
+        grade: over
+        points: 3
+        habits: [over_model, over_effort]
+        quality: good
+        time: high
+        cost: very_high
+        result: >-
+          12개 파일을 모두 바꿨다. 바뀐 내용은 {haiku}로 맡겼을 때와 같은데, 곧바로 필요한 일을
+          한참 기다려야 했다.
+        why: >-
+          이름을 바꾸는 일에 큰 모델과, 오래 이어지는 어려운 작업을 위한 추론도를 함께 썼다.
+          자주 있는 일이라 이 값이 매번 되풀이된다.
+        basis: [routine_smaller, no_overpay, xhigh_use, max_reserve]
+
+      - when: {model: [fable], effort: [low, medium, high]}
+        grade: over
+        points: 3
+        habits: [over_model]
+        quality: good
+        time: medium
+        cost: very_high
+        result: >-
+          12개 파일을 모두 바꾸고 테스트를 통과시켰다. 바뀐 내용은 {haiku}로 맡겼을 때와 같다.
+        why: >-
+          {fable}는 토큰당 값이 가장 비싸고, 길고 여러 단계로 이어지는 일에서 값을 한다.
+          이름 하나를 찾아 바꾸는 일은 그런 일이 아니다.
+        basis: [fable_reserve, routine_smaller, no_overpay]
+
+      - when: {model: [fable], effort: [xhigh, max]}
+        grade: over
+        points: 1
+        habits: [over_model, over_effort]
+        quality: good
+        time: high
+        cost: very_high
+        result: >-
+          12개 파일을 모두 바꿨다. 가장 오래 걸렸고 가장 비쌌다. 바뀐 내용은 {haiku}의
+          기본 추론도 때와 같다.
+        why: >-
+          가장 큰 모델에 가장 높은 쪽 추론도를 기계적인 변경에 썼다. 결과는 나아질 데가 없고
+          시간과 비용만 가장 많이 든다.
+        basis: [fable_reserve, max_reserve, no_overpay]
+
+  retry_skipped:
+    kind: choice
+    prompt: >-
+      살펴보니 Claude는 이름이 쓰인 곳을 한 번만 찾아보고 멈췄고 테스트도 돌리지 않았다.
+      옛 이름과 새 이름은 맞게 받았고, 지시문에도 "모두 찾아 바꾸고 테스트를 돌려 줘"라고
+      적혀 있었다. 다음에 무엇을 바꾸겠는가?
+    options:
+      - id: effort
+        label: 추론도를 올린다
+        grade: best
+        points: 2
+        quality: good
+        time: low
+        cost: low
+        result: >-
+          추론도를 기본값({haiku_default})으로 되돌려 다시 맡겼다. 이번에는 저장소를 끝까지 찾아
+          남은 두 파일을 바꿨고, 테스트를 돌려 통과를 확인했다.
+        why: >-
+          검색과 확인을 건너뛰어서 틀린 것은 덜 애쓴 것이지 몰랐던 것이 아니다. 이럴 때 올릴
+          것은 추론도이고, 기본값 아래로 낮춰 둔 경우에 특히 그렇다.
+        basis: [effort_signal, try_or_know, haiku_levels]
+
+      - id: model
+        label: 더 큰 모델로 바꾼다
+        grade: over
+        points: 1
+        habits: [over_model]
+        quality: good
+        time: low
+        cost: medium
+        result: >-
+          {sonnet}로 바꾸고 추론도는 그대로 두었다. 남은 두 파일은 찾아 바꿨지만 이번에도
+          테스트는 돌리지 않아서 직접 확인해야 했다.
+        why: >-
+          틀린 까닭은 능력이 아니라 건너뛴 검색과 확인이었다. 기계적인 변경에 더 비싼 모델을
+          쓰게 됐고, 덜 애쓰는 설정은 그대로 남았다.
+        basis: [effort_signal, routine_smaller, no_overpay]
+
+      - id: context
+        label: 맥락과 지시를 고친다
+        grade: fine
+        points: 1
+        quality: good
+        time: low
+        cost: low
+        result: >-
+          맥락을 다시 보았지만 빠진 것은 없었다. 이미 적어 둔 지시를 "한 곳도 빠짐없이,
+          테스트까지 꼭"이라고 더 세게 고쳐 다시 맡기자 이번에는 다 바꿨다.
+        why: >-
+          맥락부터 보는 것은 옳은 첫 수다. 다만 지시는 처음부터 분명했고, 낮은 추론도에서
+          건너뛰는 것을 지시로 막으려면 일마다 다시 적어야 한다. 이 증상에 맞는 손잡이는 추론도다.
+        basis: [context_first, effort_signal]
+
+lesson: >-
+  판단할 것이 없는 기계적인 변경은 작은 모델과 기본 추론도로 충분하다. 큰 모델을 골라도
+  바뀌는 내용은 같다. 다만 작은 모델도 추론도를 기본값 아래로 낮추면 검색과 확인을
+  건너뛸 수 있고, 그렇게 틀렸을 때 되돌릴 것은 모델이 아니라 추론도다.

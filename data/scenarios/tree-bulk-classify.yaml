@@ -1,0 +1,194 @@
+id: tree-bulk-classify
+type: tree
+domain: general
+title: 설문 주관식 응답 3,000건 분류
+
+situation:
+  task: >-
+    행사가 끝난 뒤 받은 설문의 주관식 응답 3,000건을 정해진 여섯 범주(진행, 장소, 내용,
+    안내, 비용, 기타) 가운데 하나로 나눠 달라고 맡긴다. 응답은 대부분 한두 문장이다.
+  context: >-
+    응답 전체가 담긴 표, 범주마다의 정의와 예시 응답 다섯 개씩을 주었다. 지시문에는
+    "응답 하나에 범주 하나, 애매하면 기타"라고 적었다.
+  constraints:
+    time: 이번 주 안에 결과를 보면 된다.
+    cost: 응답 하나하나가 요청 한 번이다. 양이 많아 모델의 값이 건수만큼 곱해진다.
+    risk: 몇 건 틀려도 표본 검토(일부만 뽑아 확인하는 것)로 잡을 수 있고, 전체 흐름을 보는 데는 지장이 없다.
+
+start: pick
+nodes:
+  pick:
+    kind: model_effort
+    outcomes:
+      - when: {model: [haiku], effort: [low]}
+        grade: best
+        points: 10
+        quality: good
+        time: low
+        cost: low
+        result: >-
+          3,000건이 금방 나뉘었다. 100건을 뽑아 확인해 보니 범주가 정의와 맞았고,
+          애매한 응답은 지시대로 기타에 들어가 있었다.
+        why: >-
+          범주와 예시가 주어진 짧은 글 분류는 단순한 대량 요청이다. 이런 일은 가장 작은
+          모델을, 그것도 기본값보다 낮은 low로 돌리는 것이 문서가 드는 쓰임새다.
+          건수가 많을수록 아낀 값이 커진다.
+        basis: [haiku_levels, low_use, efficiency_first]
+
+      - when: {model: [haiku], effort: [medium]}
+        grade: fine
+        points: 9
+        quality: good
+        time: low
+        cost: low
+        result: >-
+          분류 결과는 low로 돌렸을 때와 다르지 않다. 전체가 끝나기까지 조금 더 걸렸다.
+        why: >-
+          모델은 알맞고, 그 모델의 기본 추론도를 쓴 것도 흠이 아니다. 다만 단순한 대량 요청은
+          low로 내려도 결과가 같아서, 3,000번 되풀이하는 일에서는 내리는 쪽이 조금 더 낫다.
+        basis: [default_effort, haiku_levels]
+
+      - when: {model: [haiku], effort: [high]}
+        grade: fine
+        points: 8
+        quality: good
+        time: medium
+        cost: low
+        result: >-
+          분류 결과는 low로 돌렸을 때와 다르지 않다. 응답마다 조금씩 더 걸려 전체로는
+          눈에 띄게 늦어졌다.
+        why: >-
+          {haiku}의 high는 지식 작업이나 지시를 엄격히 따라야 하는 일을 위한 단계다.
+          한두 문장을 여섯 범주에 넣는 일은 거기까지 필요하지 않다. 쉬운 일이라 사용량이
+          크게 불지는 않아 감점은 작다.
+        basis: [haiku_levels, effort_not_inflate]
+
+      - when: {model: [haiku], effort: [xhigh]}
+        grade: over
+        points: 6
+        habits: [over_effort]
+        quality: good
+        time: medium
+        cost: medium
+        result: >-
+          분류 결과는 같다. 한 건에 더하는 시간은 작아도 3,000건이 쌓여 한참 뒤에야 끝났다.
+        why: >-
+          {haiku}의 xhigh는 이득이 확인된 일에만 쓰라는 단계다. 단순한 분류에서는 얻는 것이
+          없고, 건수가 많아 작은 낭비도 크게 불어난다.
+        basis: [haiku_levels, low_use]
+
+      - when: {model: [haiku], effort: [max]}
+        grade: over
+        points: 4
+        habits: [over_effort]
+        quality: good
+        time: high
+        cost: medium
+        result: >-
+          분류 결과는 같다. 가장 작은 모델인데도 전체가 끝나기까지 오래 걸렸다.
+        why: >-
+          max는 시간과 토큰이 문제 되지 않는 드문 일에 남겨 두는 단계다. 같은 요청을
+          3,000번 되풀이하는 일은 그 반대편에 있다.
+        basis: [max_reserve, haiku_levels]
+
+      - when: {model: [sonnet], effort: [low, medium]}
+        grade: fine
+        points: 7
+        quality: good
+        time: low
+        cost: medium
+        result: >-
+          분류가 잘 나왔다. 표본을 확인해 보니 {haiku}로 돌렸을 때와 범주가 거의 같았다.
+        why: >-
+          추론도를 낮춰 빠르게 돌린 것은 양이 많은 일에 맞는 판단이다. 다만 결과가 같은데
+          한 건마다 더 비싼 모델의 값을 냈고, 그 차이가 3,000번 곱해졌다.
+        basis: [routine_smaller, no_overpay, sonnet_levels]
+
+      - when: {model: [sonnet], effort: [high]}
+        grade: over
+        points: 6
+        habits: [over_model]
+        quality: good
+        time: medium
+        cost: medium
+        result: >-
+          분류 결과는 {haiku}로 돌렸을 때와 거의 같다. 값도 더 들고 끝나기까지도 더 걸렸다.
+        why: >-
+          양이 많고 단순한 일은 가장 작은 모델로 시작해 모자랄 때만 올린다. 한 단계 큰 모델을
+          기본 추론도 그대로 3,000번 돌릴 까닭이 없었다.
+        basis: [efficiency_first, no_overpay]
+
+      - when: {model: [sonnet], effort: [xhigh, max]}
+        grade: over
+        points: 3
+        habits: [over_model, over_effort]
+        quality: good
+        time: high
+        cost: high
+        result: >-
+          분류 결과는 같다. 한두 문장짜리 응답마다 오래 걸려 전체가 끝나기까지 한참 기다렸다.
+        why: >-
+          {sonnet}의 xhigh와 max는 이득이 확인될 때만 쓰는 단계다. 필요 없는 모델 값에
+          필요 없는 추론도를 얹었고, 그것이 건수만큼 곱해졌다.
+        basis: [sonnet_levels, no_overpay, efficiency_first]
+
+      - when: {model: [opus], effort: [low, medium, high]}
+        grade: over
+        points: 4
+        habits: [over_model]
+        quality: good
+        time: medium
+        cost: high
+        result: >-
+          분류 결과는 {haiku}로 돌렸을 때와 거의 같다. 도중에 요금제 한도 알림이 떴다.
+        why: >-
+          {opus}는 복잡한 일을 위한 모델이다. 범주와 예시가 다 주어진 분류는 모델을 고민할
+          일이 아니라 분명히 단순한 일이고, 건수가 많아 모델 값의 차이가 그대로 곱해진다.
+        basis: [routine_smaller, no_overpay, efficiency_first]
+
+      - when: {model: [opus], effort: [xhigh, max]}
+        grade: over
+        points: 2
+        habits: [over_model, over_effort]
+        quality: good
+        time: very_high
+        cost: very_high
+        result: >-
+          분류 결과는 같다. 중간에 요금제 한도에 걸려 나머지는 다음 날에야 끝났다.
+        why: >-
+          큰 모델에 오래 걸리는 일을 위한 추론도까지 얹어 3,000번 돌렸다. 결과는 나아지지 않고
+          시간과 비용만 크게 늘었다.
+        basis: [no_overpay, xhigh_use, max_reserve]
+
+      - when: {model: [fable], effort: [low, medium, high]}
+        grade: over
+        points: 2
+        habits: [over_model]
+        quality: good
+        time: medium
+        cost: very_high
+        result: >-
+          분류 결과는 {haiku}로 돌렸을 때와 거의 같다. 요금제 한도의 큰 몫이 이 일 하나에 들어갔다.
+        why: >-
+          {fable}는 토큰당 값이 가장 비싸고, 길고 여러 단계로 이어지는 일에 아껴 쓰는 모델이다.
+          한두 문장을 범주에 넣는 일을 3,000번 시키는 것은 가장 먼 쓰임새다.
+        basis: [fable_reserve, no_overpay, efficiency_first]
+
+      - when: {model: [fable], effort: [xhigh, max]}
+        grade: over
+        points: 1
+        habits: [over_model, over_effort]
+        quality: good
+        time: very_high
+        cost: very_high
+        result: >-
+          분류 결과는 같다. 가장 비싸고 가장 오래 걸리는 조합이라 한도에 여러 번 걸렸고,
+          며칠에 나눠서야 끝났다.
+        why: >-
+          가장 큰 모델과 가장 높은 쪽 추론도를 가장 단순한 대량 작업에 썼다.
+          결과는 같고 시간과 비용만 가장 많이 든다.
+        basis: [fable_reserve, max_reserve, no_overpay]
+
+lesson: >-
+  범주와 예시가 주어진 짧은 글 분류처럼 단순하고 양이 많은 일은 가장 작은 모델로,
+  추론도도 기본값보다 낮춰서 돌린다. 건수가 많으면 모델과 추론도의 작은 차이가 건수만큼 곱해진다.

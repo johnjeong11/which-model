@@ -1,0 +1,78 @@
+id: diag-scope-too-wide
+type: diagnose
+domain: dev
+title: 손댄 곳은 많은데 끝난 것이 없다
+
+situation:
+  task: >-
+    "관리자 화면을 전체적으로 개선해 줘. 디자인 정리, 느린 곳 고치기, 테스트 추가, 권한 버그
+    수정까지."라고 한 번에 맡겼다.
+  context: >-
+    저장소 전체와 테스트 돌리는 방법을 주었다. 지시문은 위의 두 문장이 전부다.
+  constraints:
+    time: 이번 주 안에 끝내고 싶다.
+    cost: 벌써 두 번 맡겼다.
+    risk: 권한 버그는 일반 이용자에게 관리자 기능이 보이는 문제라 반쯤 고친 채로 둘 수 없다.
+  used: {model: opus, effort: high}
+  outcome: >-
+    디자인은 여러 군데 손봤다. 권한 버그는 건드리다 말았고, 테스트는 몇 개만 붙었고, 느린 곳은
+    손대지 않았다. 무엇이 끝났고 무엇이 남았는지 알기 어렵다. 추론도를 xhigh로 올려 다시 맡겨
+    보았지만 손대는 곳만 늘고 끝난 것은 없었다. 지금은 high로 되돌려 두었다.
+
+start: fix
+nodes:
+  fix:
+    kind: choice
+    prompt: 세 번째로 맡기려 한다. 다음에 무엇을 바꾸겠는가?
+    options:
+      - id: model
+        label: 더 큰 모델로 바꾼다
+        grade: miss
+        points: 1
+        habits: [skipped_context]
+        quality: weak
+        time: high
+        cost: very_high
+        result: >-
+          {fable}로 바꿔 같은 지시로 맡겼다. 더 많은 곳을 더 고르게 손봤다. 하지만 네 가지 일이
+          한 덩어리로 뒤섞여 돌아왔고, 권한 버그가 다 고쳐졌는지는 따로 확인해야 알 수 있었다.
+        why: >-
+          {fable}는 길고 여러 단계로 이어지는 일을 더 잘 버틴다. 하지만 무엇이 먼저이고 어디까지
+          하면 끝인지는 정해 준 적이 없고, 그것은 모델을 키워도 그대로다. 가장 비싼 모델을 쓰기
+          전에 일의 범위부터 본다.
+        basis: [upstream_fix, context_first, fable_reserve]
+
+      - id: split
+        label: 일을 나눠서 맡긴다
+        grade: best
+        points: 10
+        quality: great
+        time: medium
+        cost: medium
+        result: >-
+          권한 버그 수정을 먼저 따로 맡기고, 어디까지 하면 끝인지(어떤 테스트가 통과해야 하는지)를
+          적었다. 한 번에 끝났다. 이어서 느린 곳, 테스트, 디자인을 하나씩 맡겨 차례로 끝냈다.
+        why: >-
+          추론도를 올려도 나아지지 않는다면 원인은 대개 그 앞에 있다. 맥락, 저장해 둔 지침,
+          그리고 일의 범위다. 네 가지 일을 끝의 기준 없이 한 번에 맡긴 것이 문제였다.
+        basis: [upstream_fix, context_first]
+
+      - id: effort
+        label: 추론도를 올린다
+        grade: miss
+        points: 0
+        habits: [skipped_context]
+        quality: wrong
+        time: very_high
+        cost: very_high
+        result: >-
+          추론도를 다시 xhigh로 올려 맡겼다. 더 오래 걸려 더 많은 파일이 바뀌었다. 권한 버그는
+          이번에도 반쯤 고쳐진 채였고, 무엇이 끝났는지는 더 알기 어려워졌다.
+        why: >-
+          이미 해 본 수이고 결과도 같았다. 그럴 일이 아닌데 추론도를 올리고 있다면 고칠 곳은
+          설정이 아니라 그 앞, 곧 맡긴 일의 범위다.
+        basis: [upstream_fix, context_first]
+
+lesson: >-
+  손댄 곳은 많은데 끝난 것이 없고 추론도를 올려도 그대로라면, 한 번에 맡긴 일이 너무 넓은 것이다.
+  일을 나누고 어디까지 하면 끝인지 적어 주는 것이 모델이나 추론도보다 먼저다.

@@ -1,0 +1,188 @@
+id: tree-event-notice
+type: tree
+domain: general
+title: 행사 안내문 고쳐 쓰기
+
+situation:
+  task: >-
+    다음 달에 여는 동호회 정기 발표회의 참가 안내문을 보내야 한다. 작년 안내문을
+    올해 것으로 고쳐 달라고 맡긴다.
+  context: >-
+    작년 안내문 파일 하나와 한 줄 지시("날짜를 11월 둘째 토요일로 바꿔서 올해 안내문으로
+    고쳐 줘")를 주었다.
+  constraints:
+    time: 오늘 저녁에 보낸다.
+    cost: 가볍게 한 번 하는 일이다.
+    risk: 틀린 내용이 나가면 참가자 80명이 헛걸음을 한다.
+
+start: pick
+nodes:
+  pick:
+    kind: model_effort
+    outcomes:
+      - when: {model: [haiku], effort: [low, medium, high]}
+        grade: best
+        points: 5
+        quality: wrong
+        time: low
+        cost: low
+        result: >-
+          안내문이 금방 나왔고 날짜도 올해 것으로 바뀌었다. 그런데 보내기 전에 읽어 보니
+          장소와 주차 안내가 작년 그대로다. 올해는 장소가 바뀌었는데, 그 이야기는 준비 모임
+          대화방에만 있고 Claude에게 준 적이 없다.
+        why: >-
+          모델과 추론도는 일에 맞았다. 짧고 지시가 분명한 글 고치기는 작은 모델로 충분하다.
+          결과가 틀린 까닭은 설정이 아니라 주지 않은 사실에 있다.
+        basis: [routine_smaller, haiku_levels, try_or_know]
+        next: retry
+
+      - when: {model: [sonnet], effort: [low, medium, high]}
+        grade: fine
+        points: 4
+        quality: wrong
+        time: low
+        cost: medium
+        result: >-
+          문장이 매끄러운 안내문이 나왔고 날짜도 바뀌었다. 그런데 장소와 주차 안내가 작년
+          그대로다. 올해 장소가 바뀐 이야기는 준비 모임 대화방에만 있고 Claude에게 준 적이 없다.
+        why: >-
+          글쓰기는 {sonnet}가 잘하는 일이어서 쓸 만한 선택이다. 짧은 안내문 하나에는 더 작은
+          모델로도 충분했다. 결과가 틀린 까닭은 설정이 아니라 주지 않은 사실에 있다.
+        basis: [routine_smaller, no_overpay, try_or_know]
+        next: retry
+
+      - when: {model: [haiku, sonnet], effort: [xhigh, max]}
+        grade: over
+        points: 3
+        habits: [over_effort]
+        quality: wrong
+        time: medium
+        cost: medium
+        result: >-
+          더 오래 걸려 안내문이 나왔다. 날짜는 바뀌었지만 장소와 주차 안내는 작년 그대로다.
+          올해 장소가 바뀐 이야기는 Claude에게 준 적이 없다.
+        why: >-
+          짧은 글 하나에 오래 걸리는 일을 위한 추론도를 썼다. 더 애쓰게 해도 주지 않은 사실은
+          생기지 않는다.
+        basis: [default_effort, max_reserve, try_or_know]
+        next: retry
+
+      - when: {model: [opus], effort: [low, medium, high]}
+        grade: over
+        points: 3
+        habits: [over_model]
+        quality: wrong
+        time: medium
+        cost: high
+        result: >-
+          잘 다듬어진 안내문이 나왔다. 날짜는 바뀌었지만 장소와 주차 안내는 작년 그대로다.
+          올해 장소가 바뀐 이야기는 Claude에게 준 적이 없다.
+        why: >-
+          피해가 클 수 있는 일이라 큰 모델을 고르고 싶어진다. 하지만 이 일에서 틀릴 수 있는 곳은
+          글솜씨가 아니라 사실이고, 사실은 모델이 아니라 맥락에서 온다.
+        basis: [routine_smaller, no_overpay, try_or_know]
+        next: retry
+
+      - when: {model: [opus], effort: [xhigh, max]}
+        grade: over
+        points: 2
+        habits: [over_model, over_effort]
+        quality: wrong
+        time: high
+        cost: very_high
+        result: >-
+          오래 걸려 잘 다듬어진 안내문이 나왔다. 장소와 주차 안내는 작년 그대로다.
+          올해 장소가 바뀐 이야기는 Claude에게 준 적이 없다.
+        why: >-
+          짧은 글 하나에 큰 모델과 높은 추론도를 함께 썼다. 주지 않은 사실은 능력으로도
+          노력으로도 생기지 않는다.
+        basis: [no_overpay, max_reserve, try_or_know]
+        next: retry
+
+      - when: {model: [fable], effort: [low, medium, high]}
+        grade: over
+        points: 2
+        habits: [over_model]
+        quality: wrong
+        time: medium
+        cost: very_high
+        result: >-
+          잘 다듬어진 안내문이 나왔다. 날짜는 바뀌었지만 장소와 주차 안내는 작년 그대로다.
+          올해 장소가 바뀐 이야기는 Claude에게 준 적이 없다.
+        why: >-
+          {fable}는 길고 여러 단계로 이어지는 일에 아껴 쓰는 모델이다. 안내문 하나에는 과하고,
+          가장 큰 모델도 주지 않은 사실은 알 수 없다.
+        basis: [fable_reserve, no_overpay, try_or_know]
+        next: retry
+
+      - when: {model: [fable], effort: [xhigh, max]}
+        grade: over
+        points: 1
+        habits: [over_model, over_effort]
+        quality: wrong
+        time: high
+        cost: very_high
+        result: >-
+          가장 오래 걸렸고 가장 비쌌다. 문장은 훌륭하지만 장소와 주차 안내는 작년 그대로다.
+          올해 장소가 바뀐 이야기는 Claude에게 준 적이 없다.
+        why: >-
+          가장 큰 모델에 가장 높은 쪽 추론도를 짧은 글 하나에 썼다. 그래도 틀린 곳은 그대로다.
+        basis: [fable_reserve, max_reserve, try_or_know]
+        next: retry
+
+  retry:
+    kind: choice
+    prompt: >-
+      안내문의 장소와 주차 안내가 작년 것 그대로다. 올해 바뀐 장소는 준비 모임 대화방에만
+      있었다. 다음에 무엇을 바꾸겠는가?
+    options:
+      - id: context
+        label: 맥락과 지시를 고친다
+        grade: best
+        points: 5
+        quality: good
+        time: low
+        cost: low
+        result: >-
+          대화방에서 올해 장소와 주차 안내를 옮겨 지시문에 넣고, 작년과 달라진 점을 알려 준 뒤
+          다시 맡겼다. 같은 모델, 같은 추론도로 정확한 안내문이 나왔다.
+        why: >-
+          결과가 틀렸을 때 먼저 볼 것은 설정이 아니라 준 맥락이다. Claude는 덜 애쓴 것이 아니라
+          몰랐다. 모르는 것은 알려 줘야 고쳐진다.
+        basis: [context_first, try_or_know]
+
+      - id: effort
+        label: 추론도를 올린다
+        unless: {effort: [max]}      # 이미 최대면 이 선택지를 보이지 않는다
+        grade: miss
+        points: 0
+        habits: [skipped_context]
+        quality: wrong
+        time: medium
+        cost: medium
+        result: >-
+          추론도를 올려 다시 맡겼다. 더 오래 다듬은 안내문이 왔지만 장소는 여전히 작년 장소다.
+        why: >-
+          추론도는 얼마나 애쓰는지를 바꾼다. 준 적 없는 사실은 더 애써도 나오지 않는다.
+          그럴 일이 아닌데 추론도를 올리고 있다면 원인은 대개 맥락에 있다.
+        basis: [context_first, upstream_fix, try_or_know]
+
+      - id: model
+        label: 더 큰 모델로 바꾼다
+        unless: {model: [fable]}     # 이미 가장 큰 모델이면 보이지 않는다
+        grade: miss
+        points: 0
+        habits: [skipped_context]
+        quality: wrong
+        time: medium
+        cost: high
+        result: >-
+          더 큰 모델로 바꿔 다시 맡겼다. 문장은 조금 더 좋아졌지만 장소는 여전히 작년 장소다.
+        why: >-
+          큰 모델로 갈 신호는 맥락을 다 주었는데도 틀릴 때다. 이번에는 맥락이 빠져 있었고,
+          그것은 어떤 모델로도 메워지지 않는다.
+        basis: [context_first, model_signal]
+
+lesson: >-
+  설정을 알맞게 골라도 맥락이 빠지면 틀린다. 결과가 틀렸을 때는 모델이나 추론도를 만지기
+  전에, Claude가 그 답을 알 수 있는 자료를 받았는지부터 본다.

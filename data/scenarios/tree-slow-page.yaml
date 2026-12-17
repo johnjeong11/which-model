@@ -1,0 +1,237 @@
+id: tree-slow-page
+type: tree
+domain: dev
+title: 느려진 회원 목록 페이지
+
+situation:
+  task: >-
+    지난주 배포(고친 코드를 운영 서버에 올리는 일) 뒤로 회원 목록 페이지가 느려졌다는
+    신고가 들어온다. 고쳐 달라고 맡긴다.
+  context: >-
+    저장소와 한 줄 지시("회원 목록 페이지가 느려졌으니 고쳐 줘")를 주었다.
+    개발용 컴퓨터에서 열어 보면 페이지는 빠르게 뜬다.
+  constraints:
+    time: 이번 주 안에 고치면 된다.
+    cost: 한 번 하고 끝나는 일이다.
+    risk: 틀려도 페이지가 느린 채로 며칠 더 가는 정도다.
+
+start: pick
+nodes:
+  pick:
+    kind: model_effort
+    outcomes:
+      - when: {model: [sonnet], effort: [medium, high]}
+        grade: best
+        points: 5
+        quality: wrong
+        time: medium
+        cost: medium
+        result: >-
+          목록 페이지의 코드를 읽고, 회원 한 명마다 데이터베이스(자료를 저장해 두는 곳)에 따로
+          묻던 부분을 한 번에 묻도록 고쳤다. 테스트도 통과했다. 그런데 운영 서버에 올려도 페이지는
+          그대로 느리다. 알고 보니 느려지는 것은 자료가 많은 운영 환경에서만이고, 어떤 요청이
+          오래 걸렸는지 적힌 운영 쪽 기록(느린 질의 기록)과 자료 규모는 Claude에게 준 적도,
+          볼 수 있게 도구를 연결한 적도 없다.
+        why: >-
+          모델과 추론도는 일에 맞았다. 페이지 하나의 성능 문제는 범위가 정해진 일이어서
+          {sonnet}에 맡길 만하다. 결과가 틀린 까닭은 설정이 아니라, 원인을 알 수 있는 자료가
+          Claude에게 닿지 않은 데 있다.
+        basis: [sonnet_levels, try_or_know]
+        next: retry
+
+      - when: {model: [sonnet], effort: [low]}
+        grade: fine
+        points: 4
+        quality: wrong
+        time: low
+        cost: low
+        result: >-
+          금방 답이 왔다. 목록 페이지에서 눈에 띄는 한 곳을 고쳤고 테스트는 일부만 돌렸다.
+          운영 서버에 올려도 그대로 느리다. 느려지는 것은 자료가 많은 운영 환경에서만인데,
+          운영 쪽의 느린 질의 기록과 자료 규모는 Claude에게 준 적이 없다.
+        why: >-
+          모델은 일에 맞았다. 급하지 않은 일에서 추론도를 기본값 아래로 낮춰 검증을 덜 하게
+          둘 까닭은 없었다. 그래도 결과가 틀린 까닭은 추론도가 아니라 주지 않은 자료에 있다.
+        basis: [sonnet_levels, effort_what, try_or_know]
+        next: retry
+
+      - when: {model: [opus], effort: [low, medium, high]}
+        grade: fine
+        points: 4
+        quality: wrong
+        time: medium
+        cost: high
+        result: >-
+          목록 페이지와 그 둘레의 코드를 꼼꼼히 살펴 두 군데를 고쳤고, 고친 까닭도 조리 있게
+          설명했다. 그런데 운영 서버에 올려도 그대로 느리다. 느려지는 것은 자료가 많은 운영
+          환경에서만인데, 운영 쪽의 느린 질의 기록과 자료 규모는 Claude에게 준 적이 없다.
+        why: >-
+          원인을 아직 모르는 일이어서 {opus}에서 시작한 것은 쓸 만한 선택이다. 다만 페이지
+          하나로 범위가 정해진 일에는 더 작은 모델로도 충분했다. 그리고 큰 모델도 본 적 없는
+          운영 환경의 사정은 알 수 없다.
+        basis: [opus_start, no_overpay, try_or_know]
+        next: retry
+
+      - when: {model: [haiku], effort: [medium, high]}
+        grade: fine
+        points: 4
+        quality: wrong
+        time: low
+        cost: low
+        result: >-
+          빨리 끝났다. 목록을 만드는 코드에서 필요 없이 되풀이하던 계산 하나를 줄였고 테스트도
+          통과했다. 운영 서버에 올려도 그대로 느리다. 느려지는 것은 자료가 많은 운영 환경에서만인데,
+          운영 쪽의 느린 질의 기록과 자료 규모는 Claude에게 준 적이 없다.
+        why: >-
+          작은 모델로 시작해 모자랄 때 올리는 것도 쓸 만한 길이다. 다만 지시가 한 줄뿐이고
+          어디를 고칠지 일러 주지 않은 일이어서, 구체적인 지시가 있어야 잘하는 작은 모델에게는
+          조금 벅찼다. 그래도 결과가 틀린 까닭은 모델이 아니라 주지 않은 자료에 있다.
+        basis: [efficiency_first, small_needs_explicit, try_or_know]
+        next: retry
+
+      - when: {model: [haiku], effort: [low]}
+        grade: under
+        points: 3
+        habits: [under_effort]
+        quality: wrong
+        time: low
+        cost: low
+        result: >-
+          가장 빨리 끝났다. 목록 페이지 파일 하나만 보고 한 줄을 고쳤고 테스트는 돌리지 않았다.
+          운영 서버에 올려도 그대로 느리다. 운영 쪽의 느린 질의 기록과 자료 규모는 Claude에게
+          준 적이 없다.
+        why: >-
+          {haiku}의 low는 대화나 짧은 요청을 위한 단계이고, 원인을 찾아야 하는 일에서는 검색과
+          확인을 건너뛴다. 설정도 아쉬웠지만, 설정이 알맞았어도 주지 않은 자료 때문에 틀렸을 일이다.
+        basis: [haiku_levels, effort_what, try_or_know]
+        next: retry
+
+      - when: {model: [haiku, sonnet], effort: [xhigh, max]}
+        grade: over
+        points: 3
+        habits: [over_effort]
+        quality: wrong
+        time: high
+        cost: medium
+        result: >-
+          오래 걸려 목록 페이지와 관련된 코드를 거의 다 읽고 세 군데를 고쳤다. 운영 서버에
+          올려도 그대로 느리다. 느려지는 것은 자료가 많은 운영 환경에서만인데, 운영 쪽의
+          느린 질의 기록과 자료 규모는 Claude에게 준 적이 없다.
+        why: >-
+          페이지 하나의 문제에, 이득이 확인될 때만 쓰라는 추론도를 썼다. 더 애쓰게 해도
+          볼 수 없는 운영 환경의 사정은 알아낼 수 없다.
+        basis: [default_effort, max_reserve, try_or_know]
+        next: retry
+
+      - when: {model: [opus], effort: [xhigh, max]}
+        grade: over
+        points: 2
+        habits: [over_effort]
+        quality: wrong
+        time: high
+        cost: very_high
+        result: >-
+          오래 걸려 긴 분석과 함께 네 군데를 고친 결과가 왔다. 코드로 짐작할 수 있는 원인은
+          모두 짚었다. 그런데 운영 서버에 올려도 그대로 느리다. 운영 쪽의 느린 질의 기록과
+          자료 규모는 Claude에게 준 적이 없다.
+        why: >-
+          페이지 하나의 문제에 큰 모델과, 오래 이어지는 어려운 작업을 위한 추론도를 함께 썼다.
+          주지 않은 자료는 능력으로도 노력으로도 생기지 않는다.
+        basis: [xhigh_use, max_reserve, try_or_know]
+        next: retry
+
+      - when: {model: [fable], effort: [low, medium, high]}
+        grade: over
+        points: 2
+        habits: [over_model]
+        quality: wrong
+        time: medium
+        cost: very_high
+        result: >-
+          코드를 살펴 그럴듯한 두 군데를 고쳤고, "운영 환경의 자료를 볼 수 없어 짐작으로 고쳤다"는
+          말을 덧붙였다. 운영 서버에 올려도 그대로 느리다. 운영 쪽의 느린 질의 기록과 자료 규모는
+          Claude에게 준 적이 없다.
+        why: >-
+          {fable}는 길고 여러 단계로 이어지는 일에 아껴 쓰는 모델이다. 페이지 하나의 문제에는
+          과하고, 가장 큰 모델도 본 적 없는 자료를 알 수는 없다.
+        basis: [fable_reserve, no_overpay, try_or_know]
+        next: retry
+
+      - when: {model: [fable], effort: [xhigh, max]}
+        grade: over
+        points: 1
+        habits: [over_model, over_effort]
+        quality: wrong
+        time: very_high
+        cost: very_high
+        result: >-
+          가장 오래 걸렸고 가장 비쌌다. 코드에서 손볼 수 있는 곳은 모두 손봤지만 운영 서버에
+          올려도 그대로 느리다. 운영 쪽의 느린 질의 기록과 자료 규모는 Claude에게 준 적이 없다.
+        why: >-
+          가장 큰 모델에 가장 높은 쪽 추론도를 페이지 하나의 문제에 썼다. 그래도 틀린 곳은
+          그대로다.
+        basis: [fable_reserve, max_reserve, try_or_know]
+        next: retry
+
+  retry:
+    kind: choice
+    prompt: >-
+      고친 것을 운영 서버에 올렸지만 회원 목록 페이지는 그대로 느리다. 느려지는 것은 자료가
+      많은 운영 환경에서만인데, Claude는 운영 쪽의 느린 질의 기록도 자료 규모도 본 적이 없다.
+      다음에 무엇을 바꾸겠는가?
+    options:
+      - id: context
+        label: 맥락과 지시를 고친다
+        grade: best
+        points: 5
+        quality: good
+        time: medium
+        cost: medium
+        result: >-
+          운영 서버의 느린 질의 기록을 내려받아 주고, 운영 쪽 회원 자료가 개발용보다 훨씬 많다는
+          것을 알려 준 뒤 다시 맡겼다. 같은 모델, 같은 추론도로, 지난주 배포에서 더해진 정렬
+          조건에 색인(자료를 빨리 찾게 해 주는 찾아보기 표)이 없다는 것을 찾아 고쳤다.
+          운영 서버에서도 페이지가 빨라졌다.
+        why: >-
+          결과가 틀렸을 때 먼저 볼 것은 설정이 아니라 준 맥락이다. 필요한 자료와 그것을 볼
+          도구가 Claude에게 닿아 있었는지 확인한다. Claude는 덜 애쓴 것이 아니라 볼 수 없었다.
+        basis: [context_first, try_or_know]
+
+      - id: effort
+        label: 추론도를 올린다
+        unless: {effort: [max]}      # 이미 최대면 이 선택지를 보이지 않는다
+        grade: miss
+        points: 0
+        habits: [skipped_context]
+        quality: wrong
+        time: high
+        cost: high
+        result: >-
+          추론도를 올려 다시 맡겼다. 코드를 더 많이 읽고 몇 군데를 더 고쳤지만 운영 서버의
+          페이지는 여전히 느리다.
+        why: >-
+          추론도는 얼마나 애쓰는지를 바꾼다. 볼 수 없는 운영 환경의 기록은 더 애써도 보이지
+          않는다. 그럴 일이 아닌데 추론도를 올리고 있다면 원인은 대개 그 앞, 맥락에 있다.
+        basis: [context_first, upstream_fix, try_or_know]
+
+      - id: model
+        label: 더 큰 모델로 바꾼다
+        unless: {model: [fable]}     # 이미 가장 큰 모델이면 보이지 않는다
+        grade: miss
+        points: 0
+        habits: [skipped_context]
+        quality: wrong
+        time: medium
+        cost: high
+        result: >-
+          더 큰 모델로 바꿔 다시 맡겼다. 짐작은 더 그럴듯해졌지만 고친 곳은 이번에도 원인이
+          아니었고, 운영 서버의 페이지는 여전히 느리다.
+        why: >-
+          큰 모델로 갈 신호는 맥락을 다 주었는데도 틀릴 때다. 이번에는 원인을 알 수 있는 자료가
+          빠져 있었고, 그것은 어떤 모델로도 메워지지 않는다.
+        basis: [context_first, model_signal]
+
+lesson: >-
+  내 컴퓨터에서는 멀쩡한데 운영에서만 생기는 문제라면, 그 차이를 보여 주는 자료가 Claude에게
+  닿아 있는지부터 본다. 기록을 주지 않았고 볼 도구도 연결하지 않았다면 어떤 모델과 추론도를
+  골라도 짐작으로 고칠 수밖에 없다.
